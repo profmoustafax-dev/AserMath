@@ -4,6 +4,7 @@ import { PREREQ_NODES } from '../../data/prereqs';
 import type { PrereqId } from '../../engine/math/types';
 import { AudioBriefingBar } from '../common/AudioBriefingBar';
 import { ArabicCoachText, KatexMath } from '../common/KatexMath';
+import { ArchetypeWhiteboard } from '../whiteboard/ArchetypeWhiteboard';
 
 interface ToolUnlockModalProps {
   nodeId: PrereqId;
@@ -13,8 +14,8 @@ interface ToolUnlockModalProps {
 }
 
 /**
- * Layer 1 — 90-Second Backward-Chained Corequisite Tool Unlock
- * 3 Crisp Beats: 15s Marks at Stake -> 35s Worked Contrast -> 40s 2 Quick Micro-Checks.
+ * Layer 1 — Backward-Chained Corequisite Tool Unlock
+ * Visual-First Color-Coded Whiteboard + Uncapped Cairo Tutor Audio + 2 Quick Micro-Checks.
  * Zero "Grade 6/7/8" or "Remedial" phrasing! Restores Aser's exact suspended RescueCheckpoint upon unlock.
  */
 export const ToolUnlockModal: React.FC<ToolUnlockModalProps> = ({
@@ -43,7 +44,7 @@ export const ToolUnlockModal: React.FC<ToolUnlockModalProps> = ({
             </div>
             <div className="min-w-0">
               <div className="text-[11px] font-mono-num text-sky-400 uppercase tracking-wide">
-                90-Second Tool Unlock · {node.id}
+                Tool Unlock · {node.id}
               </div>
               <h2 className="text-sm font-bold text-slate-100 truncate">{node.titleEn}</h2>
             </div>
@@ -62,10 +63,13 @@ export const ToolUnlockModal: React.FC<ToolUnlockModalProps> = ({
         <div className="p-4 space-y-4">
           {beat === 'contrast' && (
             <>
-              {/* Beat 1: 15s Marks at Stake */}
+              {/* Visual-First Color-Coded Whiteboard */}
+              <ArchetypeWhiteboard targetId={node.id} compact />
+
+              {/* Beat 1: Marks at Stake + Deep Cairo Teacher Audio */}
               <div className="rounded-xl bg-slate-900/70 border border-slate-700/80 p-3.5 space-y-2">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-emerald-400">15s · Marks at Stake</span>
+                  <span className="font-semibold text-emerald-400">Marks at Stake</span>
                   <span className="text-slate-400">{node.examMarksHookEn}</span>
                 </div>
                 <AudioBriefingBar
@@ -73,14 +77,14 @@ export const ToolUnlockModal: React.FC<ToolUnlockModalProps> = ({
                   transcriptAr={node.marksHookAr}
                   speechAr={node.speechAr}
                   voiceVariant="Charon"
-                  labelEn="Quick Repair Voice (Charon)"
+                  labelEn="Cairo Tutor Whiteboard Walkthrough"
                   compact
                 />
               </div>
 
-              {/* Beat 2: 35s Worked Contrast (Right vs Trap) */}
+              {/* Beat 2: Worked Contrast (Right vs Trap) */}
               <div className="rounded-xl bg-slate-900/70 border border-slate-700/80 p-3.5 space-y-3">
-                <div className="text-xs font-semibold text-sky-400">35s · Exam Rule vs. Classic Trap</div>
+                <div className="text-xs font-semibold text-sky-400">Exam Rule vs. Classic Trap</div>
 
                 <div className="grid grid-cols-1 gap-2.5">
                   <div className="rounded-lg bg-emerald-500/10 border border-emerald-500/40 p-3 space-y-1">

@@ -9,8 +9,11 @@ import { PREREQ_NODES } from '../src/data/prereqs';
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY ?? '';
 const OUT_DIR = path.resolve(process.cwd(), 'public/subjects/math-prep3/audio');
 
-const NARRATOR_SYSTEM = `You are a calm 24-year-old male Cairo engineering student mentoring your 16-year-old brother Aser in natural Masri (hard Egyptian ج, glottal ق, crisp English Math terms).
-Read ONLY the exact text inside <read>...</read> verbatim in a calm, respectful older-brother tone. Do NOT add greetings, commentary, or extra words.`;
+const FORCE_REGEN = process.argv.includes('--force');
+
+const NARRATOR_SYSTEM = `You are a sharp, energetic 24-year-old male Cairo engineering tutor mentoring your 16-year-old brother Aser in natural Cairo Masri (hard Egyptian ج, glottal ق, crisp English Math terms).
+Speak at a brisk, lively, confident teaching pace like a great private math tutor walking through a whiteboard — clear, engaging, never slow or sleepy.
+Read ONLY the exact text inside <read>...</read> verbatim. Do NOT add greetings, commentary, or extra words.`;
 
 interface ClipJob {
   clipId: string;
@@ -19,7 +22,7 @@ interface ClipJob {
 }
 
 const JOBS: ClipJob[] = [
-  // Core 60s Written Archetype Briefings (Orus — firm tactical coaching)
+  // All 17 Blueprint Archetype Visual Walkthroughs (Orus — brisk private Cairo math tutor)
   { clipId: 'brief_M15', voiceName: 'Orus', text: ARCHETYPES.M15.briefingSpeechAr },
   { clipId: 'brief_M11', voiceName: 'Orus', text: ARCHETYPES.M11.briefingSpeechAr },
   { clipId: 'brief_M10', voiceName: 'Orus', text: ARCHETYPES.M10.briefingSpeechAr },
@@ -28,30 +31,57 @@ const JOBS: ClipJob[] = [
   { clipId: 'brief_M16', voiceName: 'Orus', text: ARCHETYPES.M16.briefingSpeechAr },
   { clipId: 'brief_M12', voiceName: 'Orus', text: ARCHETYPES.M12.briefingSpeechAr },
   { clipId: 'brief_M14', voiceName: 'Orus', text: ARCHETYPES.M14.briefingSpeechAr },
-  // Core 90s Tool Unlock Rescues (Charon — measured calm repair)
+  { clipId: 'brief_M01', voiceName: 'Orus', text: ARCHETYPES.M01.briefingSpeechAr },
+  { clipId: 'brief_M02', voiceName: 'Orus', text: ARCHETYPES.M02.briefingSpeechAr },
+  { clipId: 'brief_M03', voiceName: 'Orus', text: ARCHETYPES.M03.briefingSpeechAr },
+  { clipId: 'brief_M04', voiceName: 'Orus', text: ARCHETYPES.M04.briefingSpeechAr },
+  { clipId: 'brief_M05', voiceName: 'Orus', text: ARCHETYPES.M05.briefingSpeechAr },
+  { clipId: 'brief_M06', voiceName: 'Orus', text: ARCHETYPES.M06.briefingSpeechAr },
+  { clipId: 'brief_M07', voiceName: 'Orus', text: ARCHETYPES.M07.briefingSpeechAr },
+  { clipId: 'brief_M08', voiceName: 'Orus', text: ARCHETYPES.M08.briefingSpeechAr },
+  { clipId: 'brief_M09', voiceName: 'Orus', text: ARCHETYPES.M09.briefingSpeechAr },
+  // Core Tool Unlock Rescues (Charon — clear, focused step-by-step repair)
   { clipId: 'rescue_N1', voiceName: 'Charon', text: PREREQ_NODES.N1.speechAr },
+  { clipId: 'rescue_D1', voiceName: 'Charon', text: PREREQ_NODES.D1.speechAr },
   { clipId: 'rescue_D2', voiceName: 'Charon', text: PREREQ_NODES.D2.speechAr },
   { clipId: 'rescue_G2', voiceName: 'Charon', text: PREREQ_NODES.G2.speechAr },
   { clipId: 'rescue_F3', voiceName: 'Charon', text: PREREQ_NODES.F3.speechAr },
   { clipId: 'rescue_N5', voiceName: 'Charon', text: PREREQ_NODES.N5.speechAr },
   { clipId: 'rescue_E1', voiceName: 'Charon', text: PREREQ_NODES.E1.speechAr },
+  { clipId: 'rescue_R1', voiceName: 'Charon', text: PREREQ_NODES.R1.speechAr },
 ];
 
-function chunkText(text: string, maxChars = 220): string[] {
-  const clean = text.replace(/\s+/g, ' ').trim();
-  if (clean.length <= maxChars) return [clean];
-  const sentences = clean.split(/(?<=[.!?؟،])\s+/);
+function splitSpeechChunks(text: string, maxChars = 150): string[] {
+  const clean = text.replace(/\s+/g, ' ').trim().slice(0, 3500);
+  if (!clean) return [];
+  const clauses = clean.split(/(?<=[.!?؟،؛:])\s+/);
   const chunks: string[] = [];
   let cur = '';
-  for (const s of sentences) {
-    if ((cur + ' ' + s).trim().length <= maxChars) {
-      cur = (cur + ' ' + s).trim();
-    } else {
-      if (cur) chunks.push(cur);
+  for (const s of clauses) {
+    if (s.length > maxChars) {
+      if (cur) {
+        chunks.push(cur.trim());
+        cur = '';
+      }
+      const words = s.split(' ');
+      let wBuf = '';
+      for (const w of words) {
+        if ((wBuf + ' ' + w).trim().length > maxChars && wBuf) {
+          chunks.push(wBuf.trim());
+          wBuf = w;
+        } else {
+          wBuf = (wBuf + ' ' + w).trim();
+        }
+      }
+      if (wBuf) chunks.push(wBuf.trim());
+    } else if ((cur + ' ' + s).trim().length > maxChars && cur) {
+      chunks.push(cur.trim());
       cur = s;
+    } else {
+      cur = (cur + ' ' + s).trim();
     }
   }
-  if (cur) chunks.push(cur);
+  if (cur) chunks.push(cur.trim());
   return chunks;
 }
 
@@ -146,38 +176,68 @@ async function main() {
   });
 
   const breathGap = Buffer.alloc(9600, 0); // 200ms at 24kHz 16-bit mono
+  const trailingSilence = Buffer.alloc(Math.round(24000 * 2 * 0.45), 0); // 450ms trailing silence before AAC framing
   let generated = 0;
   let skipped = 0;
 
   async function runJob(job: ClipJob) {
     const outPath = path.join(OUT_DIR, `${job.clipId}.m4a`);
-    // LOCK B: Never overwrite already-verified .m4a files!
-    if (fs.existsSync(outPath) && fs.statSync(outPath).size > 2048) {
+    // Preserve already-verified .m4a files unless --force is explicitly passed for script upgrades
+    if (!FORCE_REGEN && fs.existsSync(outPath) && fs.statSync(outPath).size > 2048) {
       console.log(`[SKIP] ${job.clipId}.m4a already exists`);
       skipped++;
       return;
     }
 
-    const chunks = chunkText(job.text, 160);
+    const chunks = splitSpeechChunks(job.text, 150);
     const pcmBuffers: Buffer[] = [];
     let ok = true;
 
     for (let i = 0; i < chunks.length; i++) {
-      try {
-        const pcm = await synthChunk(liveAi, chunks[i], job.voiceName);
-        if (pcm.length < 4800) {
-          throw new Error(`PCM too short: ${pcm.length}`);
+      const chunk = chunks[i];
+      const minExpectedBytes = Math.max(12000, Math.round(chunk.length * 1050));
+      let bestPcm: Buffer | null = null;
+      let lastErr: unknown = null;
+
+      // Initial attempt + up to 3 retries; always keep longest/complete PCM attempt
+      for (let attempt = 0; attempt <= 3; attempt++) {
+        try {
+          const pcm = await synthChunk(liveAi, chunk, job.voiceName);
+          if (!bestPcm || pcm.length > bestPcm.length) {
+            bestPcm = pcm;
+          }
+          if (pcm.length >= minExpectedBytes) {
+            break;
+          }
+          lastErr = new Error(
+            `PCM below completeness threshold (${pcm.length} < ${minExpectedBytes} for ${chunk.length} chars)`
+          );
+        } catch (err) {
+          lastErr = err;
         }
-        pcmBuffers.push(pcm);
-        if (i < chunks.length - 1) pcmBuffers.push(breathGap);
-      } catch (err) {
-        console.error(`[FAIL] ${job.clipId} chunk ${i}:`, err);
+        if (attempt < 3) {
+          await new Promise((r) => setTimeout(r, 900 * (attempt + 1)));
+        }
+      }
+
+      if (!bestPcm || bestPcm.length < 4800) {
+        console.error(`[FAIL] ${job.clipId} chunk ${i}:`, lastErr);
         ok = false;
         break;
       }
+      if (bestPcm.length < minExpectedBytes) {
+        console.warn(
+          `[WARN] ${job.clipId} chunk ${i} kept longest attempt (${bestPcm.length}B vs ${minExpectedBytes}B target)`
+        );
+      }
+      pcmBuffers.push(bestPcm);
+      if (i < chunks.length - 1) pcmBuffers.push(breathGap);
     }
 
     if (!ok) return;
+
+    // Append 450ms trailing silence after final chunk so AAC framing and 1.15x playback never clip the last word
+    pcmBuffers.push(trailingSilence);
 
     const rawPath = path.join(OUT_DIR, `${job.clipId}.pcm`);
     fs.writeFileSync(rawPath, Buffer.concat(pcmBuffers));
@@ -218,8 +278,12 @@ async function main() {
     }
   }
 
-  const queue = [...JOBS];
-  const workers = Array.from({ length: 3 }, async () => {
+  const onlyArg = process.argv.find((a) => a.startsWith('--only='));
+  const onlySet = onlyArg
+    ? new Set(onlyArg.slice('--only='.length).split(',').map((s) => s.trim()).filter(Boolean))
+    : null;
+  const queue = onlySet ? JOBS.filter((j) => onlySet.has(j.clipId)) : [...JOBS];
+  const workers = Array.from({ length: 2 }, async () => {
     while (queue.length > 0) {
       const next = queue.shift();
       if (next) await runJob(next);

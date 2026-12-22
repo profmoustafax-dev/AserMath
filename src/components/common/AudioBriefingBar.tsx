@@ -1,6 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Loader2, Play, Square, Volume2 } from 'lucide-react';
-import { audioArbitrator, type AudioStatus } from '../../lib/audioArbitrator';
+import {
+  audioArbitrator,
+  PLAYBACK_SPEEDS,
+  type AudioStatus,
+  type PlaybackSpeed,
+} from '../../lib/audioArbitrator';
 import { ArabicCoachText } from './KatexMath';
 
 interface AudioBriefingBarProps {
@@ -18,15 +23,18 @@ export const AudioBriefingBar: React.FC<AudioBriefingBarProps> = ({
   transcriptAr,
   speechAr,
   voiceVariant = 'Orus',
-  labelEn = 'Cairo Mentor Voice',
+  labelEn = 'Cairo Tutor Voice',
   englishTerms,
   compact = false,
 }) => {
   const [status, setStatus] = useState<AudioStatus>('idle');
   const [activeTerm, setActiveTerm] = useState<string | null>(null);
+  const [speed, setSpeed] = useState<PlaybackSpeed>(() => audioArbitrator.getPlaybackRate());
 
   useEffect(() => {
+    const unsub = audioArbitrator.subscribeSpeed(setSpeed);
     return () => {
+      unsub();
       audioArbitrator.stop();
     };
   }, []);
@@ -51,6 +59,10 @@ export const AudioBriefingBar: React.FC<AudioBriefingBarProps> = ({
     });
   };
 
+  const handleSpeedChange = (nextSpeed: PlaybackSpeed) => {
+    audioArbitrator.setPlaybackRate(nextSpeed);
+  };
+
   const handleSpeakTerm = async (term: string) => {
     setActiveTerm(term);
     await audioArbitrator.play({
@@ -67,13 +79,14 @@ export const AudioBriefingBar: React.FC<AudioBriefingBarProps> = ({
   return (
     <div
       className={`rounded-xl bg-slate-900/90 border border-slate-700/80 ${
-        compact ? 'p-3 space-y-2' : 'p-4 space-y-3'
+        compact ? 'p-3 space-y-2.5' : 'p-3.5 sm:p-4 space-y-3'
       }`}
     >
+      {/* Row 1: Title + Play/Stop */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <Volume2 className="w-4 h-4 text-sky-400 shrink-0" />
-          <span className="text-xs font-semibold text-slate-300 truncate">{labelEn}</span>
+          <span className="text-xs font-semibold text-slate-200 truncate">{labelEn}</span>
         </div>
 
         <button
@@ -111,6 +124,35 @@ export const AudioBriefingBar: React.FC<AudioBriefingBarProps> = ({
         </button>
       </div>
 
+      {/* Row 2: Compact Speed Control Pill (1.0x | 1.15x | 1.25x | 1.5x) */}
+      <div className="flex items-center justify-between gap-2 pt-0.5">
+        <span className="text-[11px] font-medium text-slate-400 shrink-0">Pace:</span>
+        <div
+          className="inline-flex items-center rounded-lg bg-slate-950/90 border border-slate-700/80 p-0.5 gap-0.5"
+          role="group"
+          aria-label="Audio playback speed"
+        >
+          {PLAYBACK_SPEEDS.map((sp) => {
+            const active = speed === sp;
+            const label = sp === 1 ? '1.0×' : `${sp}×`;
+            return (
+              <button
+                key={sp}
+                type="button"
+                onClick={() => handleSpeedChange(sp)}
+                className={`min-h-[30px] px-2 rounded-md font-mono-num text-[11px] font-semibold transition-colors ${
+                  active
+                    ? 'bg-sky-500/25 border border-sky-400/70 text-sky-200'
+                    : 'text-slate-400 hover:text-slate-200 border border-transparent'
+                }`}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       {/* Instant Cairo Transcript (zero hang even offline) */}
       <ArabicCoachText
         text={transcriptAr}
@@ -125,7 +167,7 @@ export const AudioBriefingBar: React.FC<AudioBriefingBarProps> = ({
 
       {/* Tappable MOE Exam English Terms (en-US-GuyNeural pronunciation) */}
       {englishTerms && englishTerms.length > 0 && (
-        <div className="pt-1 border-t border-slate-800 space-y-1.5">
+        <div className="pt-1.5 border-t border-slate-800 space-y-1.5">
           <div className="text-[11px] text-slate-400">Tap any official exam term to hear pronunciation:</div>
           <div className="flex flex-wrap gap-1.5">
             {englishTerms.map((term) => (

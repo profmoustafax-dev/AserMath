@@ -142,6 +142,7 @@ export interface AserState {
   examHistory: ExamAttemptRecord[];
   paperLogs: PaperDailyLog[];
   ifThenPlan: IfThenPlan | null;
+  recentTraps: string[];
 }
 
 export interface ArchetypeMeta {

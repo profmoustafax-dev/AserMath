@@ -66,6 +66,7 @@ export function createInitialState(): AserState {
     examHistory: [],
     paperLogs: [],
     ifThenPlan: null,
+    recentTraps: [],
   };
 }
 
@@ -140,6 +141,7 @@ function mergeWithBase(base: AserState, saved: Partial<AserState>): AserState {
     prereqs: mergedPrereqs,
     examHistory: saved.examHistory ?? [],
     paperLogs: saved.paperLogs ?? [],
+    recentTraps: Array.isArray(saved.recentTraps) ? saved.recentTraps.slice(0, 10) : [],
   };
 }
 
@@ -261,6 +263,7 @@ export function recordArchetypeAttempt(
     pickedEcho?: boolean;
     englishPhrasingOk?: boolean;
     conceptualIssue?: boolean;
+    trapCode?: string;
   }
 ): AserState {
   const {
@@ -273,6 +276,7 @@ export function recordArchetypeAttempt(
     pickedEcho,
     englishPhrasingOk = true,
     conceptualIssue = false,
+    trapCode,
   } = params;
 
   const meta = ARCHETYPES[archetypeId];
@@ -378,6 +382,14 @@ export function recordArchetypeAttempt(
     }
   }
 
+  const nextRecentTraps =
+    trapCode && !passed
+      ? [
+          `${archetypeId}:${trapCode}`,
+          ...(state.recentTraps ?? []).filter((t) => t !== `${archetypeId}:${trapCode}`),
+        ].slice(0, 10)
+      : (state.recentTraps ?? []);
+
   return {
     ...state,
     archetypes: {
@@ -395,6 +407,7 @@ export function recordArchetypeAttempt(
       },
     },
     prereqs: nextPrereqs,
+    recentTraps: nextRecentTraps,
   };
 }
 

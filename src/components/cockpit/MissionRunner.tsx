@@ -5,6 +5,7 @@ import {
   ArrowRight,
   CheckCircle2,
   Compass,
+  Eye,
   HelpCircle,
   RefreshCw,
   Sparkles,
@@ -29,6 +30,7 @@ import type {
 import { apiUrl, STUDENT_ALIAS, SUBJECT_ID } from '../../lib/apiConfig';
 import { AudioBriefingBar } from '../common/AudioBriefingBar';
 import { ArabicCoachText, KatexMath } from '../common/KatexMath';
+import { ArchetypeWhiteboard } from '../whiteboard/ArchetypeWhiteboard';
 import { M13RationalWidget } from '../widgets/M13RationalWidget';
 import { M15StdDevWidget } from '../widgets/M15StdDevWidget';
 import { M16ProofWidget } from '../widgets/M16ProofWidget';
@@ -50,6 +52,7 @@ interface MissionRunnerProps {
     isOfficialModel: boolean;
     pickedEcho?: boolean;
     conceptualIssue?: boolean;
+    trapCode?: string;
   }) => void;
   onClearCheckpoint: () => void;
 }
@@ -106,6 +109,7 @@ export const MissionRunner: React.FC<MissionRunnerProps> = ({
   const [gradeResult, setGradeResult] = useState<UnifiedGradeOutput | null>(null);
   const [cloudTipAr, setCloudTipAr] = useState<string | null>(null);
   const [cloudLoading, setCloudLoading] = useState<boolean>(false);
+  const [showInlineWhiteboard, setShowInlineWhiteboard] = useState<boolean>(false);
 
   // Generate deterministic problem spec for the current archetype + seed
   const spec = useMemo(() => {
@@ -136,6 +140,7 @@ export const MissionRunner: React.FC<MissionRunnerProps> = ({
       isOfficialModel: false,
       pickedEcho: res.pickedEcho,
       conceptualIssue: res.conceptualIssue,
+      trapCode: res.feedback.trapCode,
     });
     if (res.passed && isRestoring) {
       onClearCheckpoint();
@@ -311,7 +316,7 @@ export const MissionRunner: React.FC<MissionRunnerProps> = ({
   };
 
   const stageLabel: Record<StudyStage, string> = {
-    BRIEFING: 'Stage 1 · 60s Briefing',
+    BRIEFING: 'Stage 1 · Visual Briefing',
     THINKING: 'Stage 2 · First-Move Plan',
     QUESTION: `Solve · Fade L${activeFade}`,
     DIAGNOSIS: 'Stage 3–4 · Wise Feedback',
@@ -363,15 +368,17 @@ export const MissionRunner: React.FC<MissionRunnerProps> = ({
         </div>
       )}
 
-      {/* STAGE 1: 60s Targeted Briefing */}
+      {/* STAGE 1: Visual Whiteboard + Deep Cairo Tutor Briefing */}
       {stage === 'BRIEFING' && (
         <div className="space-y-4">
+          <ArchetypeWhiteboard targetId={archetypeId} />
+
           <AudioBriefingBar
             clipId={meta.briefingClipId}
             transcriptAr={meta.briefingAr}
             speechAr={meta.briefingSpeechAr}
             voiceVariant="Orus"
-            labelEn={`60s Tactical Briefing · ${meta.questionNumber}`}
+            labelEn={`Cairo Tutor Walkthrough · ${meta.questionNumber}`}
             englishTerms={meta.examEnglishTerms}
           />
 
@@ -482,9 +489,9 @@ export const MissionRunner: React.FC<MissionRunnerProps> = ({
         stage === 'INDEPENDENT' ||
         stage === 'TRANSFER') && (
         <div className="space-y-3">
-          {/* Quick Mid-Question 90s Tool Unlock Bar */}
+          {/* Quick Mid-Question Whiteboard & Tool Unlock Bar */}
           <div className="flex items-center justify-between gap-2 text-xs">
-            <span className="text-slate-400">
+            <span className="text-slate-400 truncate">
               {stage === 'INDEPENDENT'
                 ? 'Unseen clone (independent — full mark credit)'
                 : stage === 'TRANSFER'
@@ -493,17 +500,37 @@ export const MissionRunner: React.FC<MissionRunnerProps> = ({
                     ? 'Edit only the flagged step — prior work preserved'
                     : `Worked-example scaffold: Level ${activeFade}`}
             </span>
-            {meta.prereqIds[0] && (
-              <button
-                type="button"
-                onClick={() => openRescueWithCheckpoint(meta.prereqIds[0])}
-                className="min-h-[36px] px-3 rounded-lg bg-slate-800 border border-slate-700 hover:border-sky-400 text-sky-300 font-semibold flex items-center gap-1.5 shrink-0"
-              >
-                <Wrench className="w-3.5 h-3.5" />
-                Tool Unlock ({meta.prereqIds[0]})
-              </button>
-            )}
+            <div className="flex items-center gap-1.5 shrink-0">
+              {stage !== 'INDEPENDENT' && stage !== 'TRANSFER' && (
+                <button
+                  type="button"
+                  onClick={() => setShowInlineWhiteboard((v) => !v)}
+                  className={`min-h-[36px] px-2.5 rounded-lg border font-semibold flex items-center gap-1 transition-colors ${
+                    showInlineWhiteboard
+                      ? 'bg-sky-500/20 border-sky-400 text-sky-200'
+                      : 'bg-slate-800 border-slate-700 hover:border-sky-400 text-slate-200'
+                  }`}
+                >
+                  <Eye className="w-3.5 h-3.5" />
+                  Board
+                </button>
+              )}
+              {meta.prereqIds[0] && (
+                <button
+                  type="button"
+                  onClick={() => openRescueWithCheckpoint(meta.prereqIds[0])}
+                  className="min-h-[36px] px-2.5 rounded-lg bg-slate-800 border border-slate-700 hover:border-sky-400 text-sky-300 font-semibold flex items-center gap-1 shrink-0"
+                >
+                  <Wrench className="w-3.5 h-3.5" />
+                  Tool ({meta.prereqIds[0]})
+                </button>
+              )}
+            </div>
           </div>
+
+          {showInlineWhiteboard && stage !== 'INDEPENDENT' && stage !== 'TRANSFER' && (
+            <ArchetypeWhiteboard targetId={archetypeId} compact />
+          )}
 
           {spec.kind === 'M13' && (
             <M13RationalWidget

@@ -1,17 +1,20 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
   Calendar,
+  CalendarCheck,
   CheckCircle2,
   Compass,
   FilePenLine,
   LayoutGrid,
+  MessageSquare,
   Play,
   RotateCcw,
   ShieldCheck,
   Target,
 } from 'lucide-react';
 import { ARCHETYPES } from './data/archetypes';
+import { PREREQ_NODES } from './data/prereqs';
 import {
   computeArchetypeRoi,
   computeDaysLeftToExam,
@@ -34,6 +37,15 @@ import type {
   PrereqId,
   RescueCheckpoint,
 } from './engine/math/types';
+import { apiUrl, STUDENT_ALIAS, SUBJECT_ID } from './lib/apiConfig';
+import { AskTutorDrawer, type AskTutorContext } from './components/assistants/AskTutorDrawer';
+import {
+  MyPlanDrawer,
+  buildDeterministicFallbackPlan,
+  buildPlanDiagnostics,
+  type DailyPlanData,
+  type DailyPlanMission,
+} from './components/assistants/MyPlanDrawer';
 import { ExamRunner } from './components/cockpit/ExamRunner';
 import { MissionRunner } from './components/cockpit/MissionRunner';
 import { ModelsArchiveTab } from './components/cockpit/ModelsArchiveTab';
@@ -69,6 +81,14 @@ export default function App() {
     checkpoint?: RescueCheckpoint;
   } | null>(null);
 
+  // Permanently pinned top-bar AI assistants
+  const [askTutorOpen, setAskTutorOpen] = useState(false);
+  const [myPlanOpen, setMyPlanOpen] = useState(false);
+  const [dailyPlan, setDailyPlan] = useState<DailyPlanData | null>(null);
+  const [planLoading, setPlanLoading] = useState(false);
+  const [planUnread, setPlanUnread] = useState(false);
+  const planAutoFetchedRef = useRef(false);
+
   useEffect(() => {
     let alive = true;
     loadAserState().then((loaded) => {
@@ -88,6 +108,122 @@ export default function App() {
     }
   }, [state, hydrated]);
 
+  const fetchDailyPlan = useCallback(async (targetState: AserState, markUnread = false) => {
+    setPlanLoading(true);
+    const fallback = buildDeterministicFallbackPlan(targetState);
+
+    if (!targetState.cloudCoachEnabled) {
+      setDailyPlan(fallback);
+      if (markUnread) setPlanUnread(true);
+      setPlanLoading(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 16000);
+    try {
+      const diag = buildPlanDiagnostics(targetState);
+      const res = await fetch(apiUrl('/api/coach'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
+        body: JSON.stringify({
+          requestKind: 'daily_plan',
+          subjectId: SUBJECT_ID,
+          studentAlias: STUDENT_ALIAS,
+          ...diag,
+        }),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = (await res.json()) as {
+        headlineAr?: string;
+        summaryAr?: string;
+        speakableScriptAr?: string;
+        missions?: Array<{
+          archetypeId?: string;
+          titleEn?: string;
+          actionType?: string;
+          marksGain?: number;
+          estMinutes?: number;
+          reasonAr?: string;
+        }>;
+      };
+
+      const validMissions: DailyPlanMission[] = [];
+      const seen = new Set<string>();
+      for (const m of Array.isArray(data.missions) ? data.missions : []) {
+        const id = m.archetypeId as ArchetypeId;
+        if (!id || !ARCHETYPES[id] || seen.has(id)) continue;
+        seen.add(id);
+        const actionType: 'mission' | 'rescue' | 'mock' =
+          m.actionType === 'rescue' || m.actionType === 'mock' ? m.actionType : 'mission';
+        validMissions.push({
+          archetypeId: id,
+          titleEn:
+            typeof m.titleEn === 'string' && m.titleEn.trim()
+              ? m.titleEn.trim()
+              : `${ARCHETYPES[id].questionNumber} · ${ARCHETYPES[id].shortLabel}`,
+          actionType,
+          marksGain:
+            typeof m.marksGain === 'number' && m.marksGain > 0
+              ? Number(m.marksGain.toFixed(1))
+              : ARCHETYPES[id].maxMarks,
+          estMinutes:
+            typeof m.estMinutes === 'number' && m.estMinutes >= 5
+              ? Math.round(m.estMinutes)
+              : 20,
+          reasonAr:
+            typeof m.reasonAr === 'string' && m.reasonAr.trim()
+              ? m.reasonAr.trim()
+              : `مهمة عالية العائد لتثبيت درجات ${ARCHETYPES[id].questionNumber}.`,
+        });
+        if (validMissions.length >= 3) break;
+      }
+
+      // Guarantee 3 actionable missions even if API returned fewer
+      for (const fb of fallback.missions) {
+        if (validMissions.length >= 3) break;
+        if (!seen.has(fb.archetypeId)) {
+          seen.add(fb.archetypeId);
+          validMissions.push(fb);
+        }
+      }
+
+      if (validMissions.length > 0 && typeof data.headlineAr === 'string' && data.headlineAr.trim()) {
+        setDailyPlan({
+          headlineAr: data.headlineAr.trim(),
+          summaryAr:
+            typeof data.summaryAr === 'string' && data.summaryAr.trim()
+              ? data.summaryAr.trim()
+              : fallback.summaryAr,
+          speakableScriptAr:
+            typeof data.speakableScriptAr === 'string' && data.speakableScriptAr.trim()
+              ? data.speakableScriptAr.trim()
+              : fallback.speakableScriptAr,
+          missions: validMissions,
+          generatedAt: Date.now(),
+          source: 'cloud',
+        });
+      } else {
+        setDailyPlan(fallback);
+      }
+    } catch {
+      setDailyPlan(fallback);
+    } finally {
+      window.clearTimeout(timer);
+      if (markUnread) setPlanUnread(true);
+      setPlanLoading(false);
+    }
+  }, []);
+
+  // Auto-run My Plan once immediately after state hydration on app open
+  useEffect(() => {
+    if (hydrated && !planAutoFetchedRef.current) {
+      planAutoFetchedRef.current = true;
+      void fetchDailyPlan(state, true);
+    }
+  }, [hydrated, state, fetchDailyPlan]);
+
   const marks = useMemo(() => computeTotalSecuredMarks(state), [state]);
   const daysLeft = useMemo(() => computeDaysLeftToExam(state.examDateIso), [state.examDateIso]);
   // Anti-Overload Law: surface AT MOST 2 high-ROI 15-25 min tactical missions on Home Cockpit!
@@ -101,6 +237,23 @@ export default function App() {
   const handleLaunchArchetype = (id: ArchetypeId, restoredCheckpoint?: RescueCheckpoint | null) => {
     setActiveExam(null);
     setActiveMission({ archetypeId: id, restoredCheckpoint });
+  };
+
+  const handleLaunchFromPlan = (mission: DailyPlanMission) => {
+    setMyPlanOpen(false);
+    if (mission.actionType === 'mock') {
+      setActiveMission(null);
+      setActiveExam({ layer: 'L3_MOCK' });
+      return;
+    }
+    if (mission.actionType === 'rescue') {
+      const prereqId = ARCHETYPES[mission.archetypeId]?.prereqIds[0];
+      if (prereqId) {
+        setActiveToolUnlock({ nodeId: prereqId });
+        return;
+      }
+    }
+    handleLaunchArchetype(mission.archetypeId);
   };
 
   const handleLaunchToolFromMission = (checkpoint: RescueCheckpoint) => {
@@ -121,6 +274,89 @@ export default function App() {
     setState((prev) => recordExamAttempt(prev, record));
   };
 
+  const askTutorContext = useMemo<AskTutorContext>(() => {
+    if (activeExam?.layer === 'L4_MIRROR') {
+      return {
+        currentScreen: 'sealed-mirror-exam',
+        currentArchetypeId: null,
+        currentArchetypeTitle: `Sealed Mirror Model ${activeExam.mirrorModelNumber ?? 12} (120 Min)`,
+        currentAudioScript: '',
+        visibleControls: [
+          '120-Minute Timer',
+          'Question Navigator (Q1–Q17)',
+          'Previous / Next Question',
+          'Submit Mirror Exam',
+          'Exit Exam',
+        ],
+        isSealedExam: true,
+      };
+    }
+    if (activeExam?.layer === 'L3_MOCK') {
+      return {
+        currentScreen: 'scaffolded-mock-exam',
+        currentArchetypeId: null,
+        currentArchetypeTitle: 'Layer 3 · Scaffolded Mock Exam (30 Marks)',
+        currentAudioScript: '',
+        visibleControls: [
+          'Question Navigator (Q1–Q17)',
+          'Unlock Next Checkpoint (-0.5m cap)',
+          'Submit Mock Exam',
+        ],
+        isSealedExam: false,
+      };
+    }
+    if (activeToolUnlock) {
+      const node = PREREQ_NODES[activeToolUnlock.nodeId];
+      return {
+        currentScreen: 'tool-unlock',
+        currentArchetypeId: activeToolUnlock.checkpoint?.archetypeId ?? null,
+        currentArchetypeTitle: `Tool Unlock · ${node.id}: ${node.titleEn}`,
+        currentAudioScript: node.speechAr,
+        visibleControls: [
+          'Zoom Whiteboard',
+          'Listen Audio',
+          'Speed 1.15x',
+          '2 Micro-Checks',
+          'Return to Question',
+        ],
+        isSealedExam: false,
+      };
+    }
+    if (activeMission) {
+      const meta = ARCHETYPES[activeMission.archetypeId];
+      return {
+        currentScreen: 'mission-runner',
+        currentArchetypeId: activeMission.archetypeId,
+        currentArchetypeTitle: `${meta.questionNumber} · ${meta.titleEn}`,
+        currentAudioScript: meta.briefingSpeechAr,
+        visibleControls: [
+          'Zoom Whiteboard',
+          'Listen Teacher Audio',
+          'Speed (1.0x–1.5x)',
+          'Board Toggle',
+          'Check Step',
+          'Tool Unlock',
+        ],
+        isSealedExam: false,
+      };
+    }
+    return {
+      currentScreen: `tab-${tab}`,
+      currentArchetypeId: null,
+      currentArchetypeTitle:
+        tab === 'cockpit'
+          ? 'Exam Cockpit (Mark-Rescue Tracker)'
+          : tab === 'models'
+          ? '13 Official Guiding Models Archive'
+          : tab === 'mirror'
+          ? 'Layer 3 Mock & Layer 4 Sealed Mirrors'
+          : '17 Archetypes & 18 Tool Unlocks Map',
+      currentAudioScript: '',
+      visibleControls: ['Start Mission', 'Ask Tutor', 'My Plan', 'Cockpit / Models / Mirror / Map'],
+      isSealedExam: false,
+    };
+  }, [activeExam, activeMission, activeToolUnlock, tab]);
+
   const navItems: { id: NavTab; label: string; icon: React.ReactNode }[] = [
     { id: 'cockpit', label: 'Cockpit', icon: <Target className="w-4 h-4" /> },
     { id: 'models', label: 'Models', icon: <BookOpen className="w-4 h-4" /> },
@@ -132,8 +368,8 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#0F172A] text-[#F8FAFC] flex flex-col">
-      {/* Top 3-Zone Navigation Bar (Clean, single-line, <= 56px height) */}
-      <header className="sticky top-0 z-30 h-14 bg-[#0F172A]/95 backdrop-blur-md border-b border-slate-800 px-3 sm:px-6 flex items-center justify-between gap-3">
+      {/* Top Navigation Bar — Permanently Pinned Ask Tutor & My Plan (390px safe, <= 56px height) */}
+      <header className="sticky top-0 z-30 h-14 bg-[#0F172A]/95 backdrop-blur-md border-b border-slate-800 px-2.5 sm:px-6 flex items-center justify-between gap-2">
         <button
           type="button"
           onClick={() => {
@@ -141,19 +377,19 @@ export default function App() {
             setActiveExam(null);
             setTab('cockpit');
           }}
-          className="flex items-center gap-2 shrink-0 text-left"
+          className="flex items-center gap-2 shrink-0 text-left min-w-0"
         >
-          <div className="w-8 h-8 rounded-lg bg-sky-500/15 border border-sky-400/50 flex items-center justify-center font-mono-num text-xs font-extrabold text-sky-400">
+          <div className="w-8 h-8 rounded-lg bg-sky-500/15 border border-sky-400/50 flex items-center justify-center font-mono-num text-xs font-extrabold text-sky-400 shrink-0">
             A3
           </div>
-          <div className="leading-tight">
-            <div className="text-sm font-bold text-slate-100 whitespace-nowrap">Project Aser</div>
-            <div className="text-[10px] text-slate-400 whitespace-nowrap">Prep 3 Math · Term 1</div>
+          <div className="leading-tight min-w-0">
+            <div className="text-xs sm:text-sm font-bold text-slate-100 whitespace-nowrap">Project Aser</div>
+            <div className="text-[10px] text-slate-400 whitespace-nowrap">Prep 3 Math</div>
           </div>
         </button>
 
         {/* Desktop Nav Tabs */}
-        <nav className="hidden sm:flex items-center gap-1" aria-label="Main navigation">
+        <nav className="hidden md:flex items-center gap-1" aria-label="Main navigation">
           {navItems.map((item) => {
             const active = !isRunningFocusedFlow && tab === item.id;
             return (
@@ -165,7 +401,7 @@ export default function App() {
                   setActiveExam(null);
                   setTab(item.id);
                 }}
-                className={`min-h-[40px] px-3.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition-colors ${
+                className={`min-h-[40px] px-3 rounded-lg text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition-colors ${
                   active
                     ? 'bg-sky-500/15 text-sky-300 border border-sky-400/40'
                     : 'text-slate-300 hover:text-slate-100 hover:bg-slate-800/70'
@@ -178,17 +414,41 @@ export default function App() {
           })}
         </nav>
 
-        {/* Single Right Primary Action */}
-        <button
-          type="button"
-          onClick={() => {
-            setActiveMission(null);
-            setActiveExam({ layer: 'L4_MIRROR', mirrorModelNumber: 12 });
-          }}
-          className="min-h-[40px] px-3.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs whitespace-nowrap transition-colors shrink-0"
-        >
-          Mirror Exam
-        </button>
+        {/* Two Permanently Pinned AI Assistants (Ask Tutor + My Plan) */}
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => {
+              setMyPlanOpen(false);
+              setAskTutorOpen(true);
+            }}
+            className="min-h-[38px] px-2.5 sm:px-3 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/50 text-sky-200 font-semibold text-[11px] sm:text-xs flex items-center gap-1.5 whitespace-nowrap transition-colors"
+            aria-label="Open Ask Tutor assistant"
+          >
+            <MessageSquare className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+            <span>Ask Tutor</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setAskTutorOpen(false);
+              setPlanUnread(false);
+              setMyPlanOpen(true);
+            }}
+            className="relative min-h-[38px] px-2.5 sm:px-3 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 font-semibold text-[11px] sm:text-xs flex items-center gap-1.5 whitespace-nowrap transition-colors"
+            aria-label="Open My Plan daily study advisor"
+          >
+            <CalendarCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+            <span>My Plan</span>
+            {planUnread && (
+              <span
+                className="w-2 h-2 rounded-full bg-sky-400 ring-2 ring-[#0F172A] absolute -top-0.5 -right-0.5"
+                aria-hidden="true"
+              />
+            )}
+          </button>
+        </div>
       </header>
 
       {/* Main Content Container */}
@@ -552,7 +812,7 @@ export default function App() {
 
       {/* Mobile Bottom Thumb Tab Bar (Zero overflow on 390×844, >= 48px touch targets) */}
       <nav
-        className="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-[#0F172A]/95 backdrop-blur-md border-t border-slate-800 grid grid-cols-4 px-1 pb-safe"
+        className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#0F172A]/95 backdrop-blur-md border-t border-slate-800 grid grid-cols-4 px-1 pb-safe"
         aria-label="Mobile navigation"
       >
         {navItems.map((item) => {
@@ -577,7 +837,7 @@ export default function App() {
         })}
       </nav>
 
-      {/* Layer 1 — 90-Second Tool Unlock Modal */}
+      {/* Layer 1 — Tool Unlock Modal */}
       {activeToolUnlock && (
         <ToolUnlockModal
           nodeId={activeToolUnlock.nodeId}
@@ -590,6 +850,24 @@ export default function App() {
           onClose={() => setActiveToolUnlock(null)}
         />
       )}
+
+      {/* Permanently Pinned Assistant 1: Ask Tutor (Context-Aware Cairo Tutor + Voice Dictation) */}
+      <AskTutorDrawer
+        open={askTutorOpen}
+        context={askTutorContext}
+        onClose={() => setAskTutorOpen(false)}
+      />
+
+      {/* Permanently Pinned Assistant 2: My Plan (Auto-Running Daily Study Advisor) */}
+      <MyPlanDrawer
+        open={myPlanOpen}
+        state={state}
+        plan={dailyPlan}
+        loading={planLoading}
+        onRefresh={() => void fetchDailyPlan(state, false)}
+        onLaunchMission={handleLaunchFromPlan}
+        onClose={() => setMyPlanOpen(false)}
+      />
     </div>
   );
 }
