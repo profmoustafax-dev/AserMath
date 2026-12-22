@@ -95,7 +95,7 @@ class AudioArbitrator {
 
     const ac = new AbortController();
     this.currentAbort = ac;
-    const timeoutId = window.setTimeout(() => ac.abort(), 9000);
+    const timeoutId = window.setTimeout(() => ac.abort(), 24000);
 
     onStatus?.('loading');
 
