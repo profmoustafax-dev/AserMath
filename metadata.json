@@ -1,0 +1,6 @@
+{
+  "name": "Project Aser — Prep 3 Math",
+  "description": "Exam-first Prep 3 Mathematics certificate cockpit (Egypt Term 1, 2026–2027) with deterministic isomorphic drills, 0.5-mark ECF grading, 90-second tool unlocks, and hermetic Mirror Exams.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
