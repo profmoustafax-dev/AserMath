@@ -350,6 +350,15 @@ async function startServer() {
   // =========================================================================
   // POST /api/tts — Authentic Male Cairo Voice (Orus/Charon) + en-US-GuyNeural
   // =========================================================================
+  const ttsCache = new Map<string, { buf: Buffer; contentType: string }>();
+  const putTtsCache = (key: string, buf: Buffer, contentType: string) => {
+    if (ttsCache.size >= 60) {
+      const oldest = ttsCache.keys().next().value;
+      if (oldest !== undefined) ttsCache.delete(oldest);
+    }
+    ttsCache.set(key, { buf, contentType });
+  };
+
   app.post('/api/tts', async (req, res) => {
     try {
       const rawText = typeof req.body?.text === 'string' ? req.body.text.trim().slice(0, 3500) : '';
@@ -358,6 +367,15 @@ async function startServer() {
 
       if (!rawText) {
         res.status(400).json({ error: 'Missing text' });
+        return;
+      }
+
+      const cacheKey = `${mode}|${voiceVariant}|${rawText}`;
+      const cached = ttsCache.get(cacheKey);
+      if (cached) {
+        res.setHeader('Content-Type', cached.contentType);
+        res.setHeader('Cache-Control', 'public, max-age=86400');
+        res.send(cached.buf);
         return;
       }
 
@@ -374,6 +392,7 @@ async function startServer() {
           res.status(502).json({ error: 'Empty Edge TTS stream' });
           return;
         }
+        putTtsCache(cacheKey, mp3, 'audio/mpeg');
         res.setHeader('Content-Type', 'audio/mpeg');
         res.setHeader('Cache-Control', 'public, max-age=86400');
         res.send(mp3);
@@ -394,7 +413,10 @@ async function startServer() {
         const pcm = await synthesizeCairoChunkComplete(apiKey, textChunks[i], voiceVariant);
         if (pcm.length >= 2400) {
           pcmParts.push(pcm);
-          if (i < textChunks.length - 1) pcmParts.push(silenceGap);
+          if (i < textChunks.length - 1) {
+            pcmParts.push(silenceGap);
+            await new Promise((r) => setTimeout(r, 250));
+          }
         }
       }
 
@@ -408,11 +430,13 @@ async function startServer() {
       const fullPcm = Buffer.concat(pcmParts);
       try {
         const m4a = await pcmToM4aBuffer(fullPcm);
+        putTtsCache(cacheKey, m4a, 'audio/mp4');
         res.setHeader('Content-Type', 'audio/mp4');
         res.setHeader('Cache-Control', 'public, max-age=3600');
         res.send(m4a);
       } catch {
         const wav = pcmToWavBuffer(fullPcm, 24000, 1, 16);
+        putTtsCache(cacheKey, wav, 'audio/wav');
         res.setHeader('Content-Type', 'audio/wav');
         res.send(wav);
       }

@@ -41,15 +41,25 @@ const JOBS: ClipJob[] = [
   { clipId: 'brief_M07', voiceName: 'Orus', text: ARCHETYPES.M07.briefingSpeechAr },
   { clipId: 'brief_M08', voiceName: 'Orus', text: ARCHETYPES.M08.briefingSpeechAr },
   { clipId: 'brief_M09', voiceName: 'Orus', text: ARCHETYPES.M09.briefingSpeechAr },
-  // Core Tool Unlock Rescues (Charon — clear, focused step-by-step repair)
+  // All 18 Tool Unlock Rescues (Charon — clear, focused step-by-step repair)
   { clipId: 'rescue_N1', voiceName: 'Charon', text: PREREQ_NODES.N1.speechAr },
-  { clipId: 'rescue_D1', voiceName: 'Charon', text: PREREQ_NODES.D1.speechAr },
-  { clipId: 'rescue_D2', voiceName: 'Charon', text: PREREQ_NODES.D2.speechAr },
-  { clipId: 'rescue_G2', voiceName: 'Charon', text: PREREQ_NODES.G2.speechAr },
-  { clipId: 'rescue_F3', voiceName: 'Charon', text: PREREQ_NODES.F3.speechAr },
+  { clipId: 'rescue_N2', voiceName: 'Charon', text: PREREQ_NODES.N2.speechAr },
+  { clipId: 'rescue_N3', voiceName: 'Charon', text: PREREQ_NODES.N3.speechAr },
+  { clipId: 'rescue_N4', voiceName: 'Charon', text: PREREQ_NODES.N4.speechAr },
   { clipId: 'rescue_N5', voiceName: 'Charon', text: PREREQ_NODES.N5.speechAr },
   { clipId: 'rescue_E1', voiceName: 'Charon', text: PREREQ_NODES.E1.speechAr },
+  { clipId: 'rescue_F1', voiceName: 'Charon', text: PREREQ_NODES.F1.speechAr },
+  { clipId: 'rescue_F2', voiceName: 'Charon', text: PREREQ_NODES.F2.speechAr },
+  { clipId: 'rescue_F3', voiceName: 'Charon', text: PREREQ_NODES.F3.speechAr },
   { clipId: 'rescue_R1', voiceName: 'Charon', text: PREREQ_NODES.R1.speechAr },
+  { clipId: 'rescue_D1', voiceName: 'Charon', text: PREREQ_NODES.D1.speechAr },
+  { clipId: 'rescue_D2', voiceName: 'Charon', text: PREREQ_NODES.D2.speechAr },
+  { clipId: 'rescue_G1', voiceName: 'Charon', text: PREREQ_NODES.G1.speechAr },
+  { clipId: 'rescue_G2', voiceName: 'Charon', text: PREREQ_NODES.G2.speechAr },
+  { clipId: 'rescue_G3', voiceName: 'Charon', text: PREREQ_NODES.G3.speechAr },
+  { clipId: 'rescue_G4', voiceName: 'Charon', text: PREREQ_NODES.G4.speechAr },
+  { clipId: 'rescue_S1', voiceName: 'Charon', text: PREREQ_NODES.S1.speechAr },
+  { clipId: 'rescue_S2', voiceName: 'Charon', text: PREREQ_NODES.S2.speechAr },
 ];
 
 function splitSpeechChunks(text: string, maxChars = 150): string[] {

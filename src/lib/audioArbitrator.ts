@@ -6,6 +6,7 @@ export const PLAYBACK_SPEEDS = [1.0, 1.15, 1.25, 1.5] as const;
 export type PlaybackSpeed = (typeof PLAYBACK_SPEEDS)[number];
 
 const SPEED_STORAGE_KEY = 'aser_audio_speed_v1';
+const MAX_CACHED_BLOBS = 40;
 
 export interface PlayClipOptions {
   clipId?: string;
@@ -28,11 +29,14 @@ type PitchAudioEl = HTMLAudioElement & {
 class AudioArbitrator {
   private audioEl: HTMLAudioElement | null = null;
   private unlocked = false;
+  private playSeq = 0;
   private currentAbort: AbortController | null = null;
   private currentObjectUrl: string | null = null;
+  private currentStatusCb: ((status: AudioStatus) => void) | null = null;
   private pendingReplay: PlayClipOptions | null = null;
   private playbackRate: PlaybackSpeed = 1.15;
   private speedListeners = new Set<(speed: PlaybackSpeed) => void>();
+  private blobCache = new Map<string, Blob>();
 
   constructor() {
     if (typeof window !== 'undefined') {
@@ -95,19 +99,32 @@ class AudioArbitrator {
     return this.audioEl;
   }
 
+  private putCache(key: string, blob: Blob): void {
+    if (this.blobCache.size >= MAX_CACHED_BLOBS) {
+      const oldest = this.blobCache.keys().next().value;
+      if (oldest !== undefined) this.blobCache.delete(oldest);
+    }
+    this.blobCache.set(key, blob);
+  }
+
+  /**
+   * Unlocks browser audio playback on first user gesture using an isolated
+   * disposable silent element so it NEVER races with or pauses real playback.
+   */
   public unlock(): void {
     if (this.unlocked || typeof window === 'undefined') return;
     try {
-      const el = this.ensureEl();
-      el.muted = false;
-      el.src = SILENT_WAV_DATA_URI;
-      const p = el.play();
+      const probe = new Audio(SILENT_WAV_DATA_URI);
+      probe.muted = false;
+      probe.setAttribute('playsinline', 'true');
+      const p = probe.play();
       if (p) {
         p.then(() => {
-          el.pause();
+          probe.pause();
+          probe.src = '';
           this.unlocked = true;
         }).catch(() => {
-          // Will unlock on next direct tap
+          // Will retry on next direct tap inside play()
         });
       }
     } catch {
@@ -116,15 +133,25 @@ class AudioArbitrator {
   }
 
   public stop(): void {
+    this.playSeq++;
     if (this.currentAbort) {
       this.currentAbort.abort();
       this.currentAbort = null;
+    }
+    if (this.currentStatusCb) {
+      const prevCb = this.currentStatusCb;
+      this.currentStatusCb = null;
+      prevCb('idle');
     }
     if (this.audioEl) {
       this.audioEl.onended = null;
       this.audioEl.onerror = null;
       this.audioEl.pause();
-      this.audioEl.currentTime = 0;
+      try {
+        this.audioEl.currentTime = 0;
+      } catch {
+        // Ignore if metadata not loaded
+      }
     }
     if (this.currentObjectUrl) {
       URL.revokeObjectURL(this.currentObjectUrl);
@@ -142,6 +169,7 @@ class AudioArbitrator {
 
   public async play(opts: PlayClipOptions): Promise<void> {
     this.stop();
+    const mySeq = ++this.playSeq;
     const {
       clipId,
       speechText,
@@ -150,23 +178,60 @@ class AudioArbitrator {
       onStatus,
     } = opts;
 
+    this.currentStatusCb = onStatus ?? null;
+    const emit = (s: AudioStatus) => {
+      if (this.playSeq !== mySeq) return;
+      if (s === 'idle' || s === 'fallback_text') {
+        if (this.currentStatusCb === onStatus) this.currentStatusCb = null;
+      }
+      onStatus?.(s);
+    };
+
+    // Prime the shared HTMLAudioElement synchronously inside the user tap gesture
+    // so iOS/Safari/Android Chrome allow playback even after an async fetch.
+    const el = this.ensureEl();
+    if (!this.unlocked) {
+      try {
+        el.muted = false;
+        el.src = SILENT_WAV_DATA_URI;
+        const p = el.play();
+        if (p) {
+          p.then(() => {
+            // ONLY pause if this element is still holding the silent unlock URI
+            if (el.src === SILENT_WAV_DATA_URI) {
+              el.pause();
+            }
+            this.unlocked = true;
+          }).catch(() => {});
+        }
+      } catch {
+        // Ignore
+      }
+    }
+
+    const cacheKey = `${clipId ?? ''}|${mode}|${voiceVariant}|${speechText.trim()}`;
+    const cachedBlob = this.blobCache.get(cacheKey) ?? null;
+
     const ac = new AbortController();
     this.currentAbort = ac;
-    // Network-fetch watchdog ONLY (cleared before play()); playback completion relies strictly on <audio> 'ended' event
-    const timeoutId = window.setTimeout(() => ac.abort(), 48000);
+    // Generous 95s fetch watchdog for multi-chunk live /api/tts; cleared before play()
+    const timeoutId = window.setTimeout(() => ac.abort(), 95000);
 
-    onStatus?.('loading');
+    emit('loading');
 
     try {
-      let audioBlob: Blob | null = null;
+      let audioBlob: Blob | null = cachedBlob;
 
       // 1. Try pre-generated static .m4a library first (instant, zero quota, offline-ready!)
-      if (clipId) {
+      if (!audioBlob && clipId) {
         const staticUrl = assetUrl(`subjects/${SUBJECT_ID}/audio/${clipId}.m4a`);
         try {
           const res = await fetch(staticUrl, { signal: ac.signal });
-          const ct = res.headers.get('content-type') ?? '';
-          if (res.ok && (ct.startsWith('audio/') || ct.includes('mp4') || ct.includes('octet-stream'))) {
+          const ct = (res.headers.get('content-type') ?? '').toLowerCase();
+          if (
+            res.ok &&
+            (ct.startsWith('audio/') || ct.includes('mp4') || ct.includes('octet-stream'))
+          ) {
             const b = await res.blob();
             if (b.size > 512) {
               audioBlob = b;
@@ -192,8 +257,8 @@ class AudioArbitrator {
             }),
             signal: ac.signal,
           });
-          const ct = res.headers.get('content-type') ?? '';
-          if (res.ok && ct.startsWith('audio/')) {
+          const ct = (res.headers.get('content-type') ?? '').toLowerCase();
+          if (res.ok && (ct.startsWith('audio/') || ct.includes('mp4'))) {
             const b = await res.blob();
             if (b.size > 512) {
               audioBlob = b;
@@ -205,42 +270,59 @@ class AudioArbitrator {
       }
 
       window.clearTimeout(timeoutId);
-      if (ac.signal.aborted) return;
+      if (ac.signal.aborted || this.playSeq !== mySeq) return;
 
       if (!audioBlob) {
-        onStatus?.('fallback_text');
+        emit('fallback_text');
         return;
       }
 
-      const el = this.ensureEl();
+      this.putCache(cacheKey, audioBlob);
+
+      if (this.currentObjectUrl) {
+        URL.revokeObjectURL(this.currentObjectUrl);
+        this.currentObjectUrl = null;
+      }
       const objUrl = URL.createObjectURL(audioBlob);
       this.currentObjectUrl = objUrl;
+
+      el.onended = null;
+      el.onerror = null;
       el.src = objUrl;
+      el.load();
       this.applyPlaybackRate(el);
+
       // Rely strictly on native <audio> ended event — zero manual duration timers so 1.15x never clips the final word
       el.onended = () => {
-        onStatus?.('idle');
+        emit('idle');
       };
       el.onerror = () => {
-        onStatus?.('fallback_text');
+        emit('fallback_text');
       };
 
       try {
         await el.play();
+        if (this.playSeq !== mySeq) {
+          el.pause();
+          return;
+        }
         // Re-apply playbackRate right after play() for iOS/Safari reliability
         this.applyPlaybackRate(el);
-        onStatus?.('playing');
+        this.unlocked = true;
+        emit('playing');
       } catch (err) {
+        if (this.playSeq !== mySeq) return;
         if (err instanceof DOMException && err.name === 'NotAllowedError') {
           this.pendingReplay = opts;
-          onStatus?.('needs_tap');
+          emit('needs_tap');
         } else {
-          onStatus?.('fallback_text');
+          emit('fallback_text');
         }
       }
     } catch {
       window.clearTimeout(timeoutId);
-      onStatus?.('fallback_text');
+      if (this.playSeq !== mySeq) return;
+      emit('fallback_text');
     }
   }
 }

@@ -39,6 +39,11 @@ export const AudioBriefingBar: React.FC<AudioBriefingBarProps> = ({
     };
   }, []);
 
+  useEffect(() => {
+    setStatus('idle');
+    setActiveTerm(null);
+  }, [clipId, speechAr]);
+
   const handleTogglePlay = async () => {
     setActiveTerm(null);
     if (status === 'playing' || status === 'loading') {
