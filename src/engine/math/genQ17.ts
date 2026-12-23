@@ -179,7 +179,7 @@ export function gradeQ17(spec: Q17Spec, sub: Q17Submission): Q17GradeResult {
       status: signFlipVertexTrap ? 'trap' : vertexMarks === 0.5 ? 'earned' : 'missed',
       authority: spec.authority,
       noteAr: signFlipVertexTrap
-        ? 'فخ الإشارة جوه القوس: (x - h)² بتعكس إشارة h لما نطلع الـ vertex!'
+        ? 'فخ الإشارة جوه القوس: $(x - h)^2$ بتعكس إشارة $h$ لما نطلع الـ Vertex!'
         : undefined,
     },
     {
@@ -203,27 +203,27 @@ export function gradeQ17(spec: Q17Spec, sub: Q17Submission): Q17GradeResult {
   let feedback: WiseFeedback;
   if (earnedMarks === 3 && vertexExact) {
     feedback = {
-      creditAr: 'رسمة نضيفة يا آسر — 3 من 3 كاملة في التربيعية.',
-      trapAr: 'الجدول والرسم والـ vertex ومعادلة محور التماثل كلهم تمام.',
-      fixAr: 'خلّينا نعدّي على الصيغة التانية (standard / vertex) عشان نضمنها بأي شكل في الامتحان.',
+      creditAr: 'رسمة نضيفة يا آسر — 3 من 3 كاملة في الـ Quadratic Graph.',
+      trapAr: 'الـ Value Table والرسم والـ Vertex ومعادلة الـ Axis of Symmetry كلهم تمام.',
+      fixAr: 'خلّينا نعدّي على الصيغة التانية (Standard Form / Vertex Form) عشان نضمنها بأي شكل في الامتحان.',
       speechAr:
-        'رسمة نضيفة يا آسر، تلاتة من تلاتة كاملة في الدالة التربيعية. الجدول والرسم والفيرتكس ومعادلة محور التماثل كلهم مظبوطين.',
+        'رسمة نضيفة يا آسر، تلاتة من تلاتة كاملة في الـ Quadratic Graph. الجدول والرسم والـ Vertex ومعادلة الـ Axis of Symmetry كلهم مظبوطين.',
     };
   } else if (signFlipVertexTrap) {
     feedback = {
       creditAr: `خدت ${earnedMarks} من 3 — الجدول والرسم ممتازين.`,
-      trapAr: `فخ إشارة القوس: كتبت (${vx}, ${vy}) بدل (${spec.h}, ${spec.k}).`,
-      fixAr: 'إشارة الرقم اللي جوه القوس (x - h)² بتتقلب لما تطلع الـ vertex، أو بص على أقل/أعلى نقطة في الجدول مباشرة.',
-      speechAr: `بص يا آسر، انت خدت ${earnedMarks} من تلاتة، بس وقعت في فخ إشارة القوس. الرقم اللي جوه القوس بتتعكس إشارته لما تطلع الفيرتكس، وكمان الجدول نفسه بيبينلك نقطة التماثل بوضوح.`,
+      trapAr: `فخ إشارة القوس: كتبت $(${vx}, ${vy})$ بدل $(${spec.h}, ${spec.k})$.`,
+      fixAr: 'إشارة الرقم اللي جوه القوس $(x - h)^2$ بتتقلب لما تطلع الـ Vertex، أو بص على أقل أو أعلى نقطة في الجدول مباشرة.',
+      speechAr: `بص يا آسر، انت خدت ${earnedMarks} من تلاتة، بس وقعت في فخ إشارة القوس. الرقم اللي جوه القوس بتتعكس إشارته لما تطلع الـ Vertex، وكمان الجدول نفسه بيبينلك نقطة الـ Symmetry بوضوح.`,
       rescueNodeId: 'N1',
       trapCode: 'vertexSignFlip',
     };
   } else if (tableRight < spec.xs.length) {
     feedback = {
       creditAr: `جمعت ${earnedMarks} من 3 لحد دلوقتي.`,
-      trapAr: 'فيه خطأ تعويض في الجدول — غالبًا تربيع رقم سالب.',
-      fixAr: 'افتكر إن الجدول لازم يطلع متماثل حول الـ vertex. افتح أداة الإشارات في 90 ثانية ونصلح الخانة الغلط بس.',
-      speechAr: `بص يا آسر، جمعت ${earnedMarks} من تلاتة. الجدول بتاع التربيعية لازم يطلع متماثل يمين وشمال الفيرتكس. راجع تعويض الأرقام السالبة وهتقفل التلاتة.`,
+      trapAr: 'فيه خطأ Substitution في الجدول — غالبًا Squaring لرقم Negative.',
+      fixAr: 'افتكر إن الجدول لازم يطلع Symmetric حول الـ Vertex. افتح أداة الـ Signs في 90 ثانية ونصلح الخانة الغلط بس.',
+      speechAr: `بص يا آسر، جمعت ${earnedMarks} من تلاتة. الجدول بتاع الـ Quadratic Function لازم يطلع Symmetric يمين وشمال الـ Vertex. راجع الـ Substitution للأرقام الـ Negative وهتقفل التلاتة.`,
       rescueNodeId: 'N1',
       trapCode: 'tableSubstitutionError',
     };
@@ -231,13 +231,13 @@ export function gradeQ17(spec: Q17Spec, sub: Q17Submission): Q17GradeResult {
     feedback = {
       creditAr: `خدت ${earnedMarks} من 3 — الجدول في جيبك.`,
       trapAr: !polarityOk
-        ? 'عكست Minimum و Maximum — بص لفتحة المنحنى لفوق ولا لتحت.'
-        : 'راجع تثبيت كل النقط على الشبكة ومعادلة محور التماثل x = h.',
+        ? 'عكست Minimum و Maximum — بص الـ Parabola مفتوحة Upward ولا Downward.'
+        : 'راجع تثبيت كل النقط على الـ Grid ومعادلة الـ Axis of Symmetry $x = h$.',
       fixAr:
         spec.a === 1
-          ? `المنحنى مفتوح لفوق (x² موجبة) فده Minimum = ${spec.k} عند x = ${spec.h}.`
-          : `المنحنى مفتوح لتحت (-x² سالبة) فده Maximum = ${spec.k} عند x = ${spec.h}.`,
-      speechAr: `بص يا آسر، خدت ${earnedMarks} من تلاتة والجدول مظبوط. بص بس لفتحة المنحنى لفوق تبقى مينيمم، ولتحت تبقى ماكسيمم، وثبّت النقط على الشبكة.`,
+          ? `الـ Parabola مفتوحة Upward ($+x^2$) فده Minimum $= ${spec.k}$ عند $x = ${spec.h}$.`
+          : `الـ Parabola مفتوحة Downward ($-x^2$) فده Maximum $= ${spec.k}$ عند $x = ${spec.h}$.`,
+      speechAr: `بص يا آسر، خدت ${earnedMarks} من تلاتة والجدول مظبوط. بص بس الـ Parabola مفتوحة Upward تبقى Minimum، و Downward تبقى Maximum، وثبّت النقط على الـ Grid.`,
       rescueNodeId: 'E1',
       trapCode: !polarityOk ? 'polarityMismatch' : 'graphDetailError',
     };

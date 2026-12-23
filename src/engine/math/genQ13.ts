@@ -339,8 +339,8 @@ export function gradeQ13(spec: Q13Spec, sub: Q13Submission): Q13GradeResult {
       authority: spec.authority,
       noteAr:
         factorMarks === 1
-          ? 'تحليل الأربعة مقادير مظبوط تماماً.'
-          : `حلّلت ${fCount} من 4 صح — راجع الإشارات في تحليل المقدار الثلاثي.`,
+          ? 'الـ Factoring بتاع الأربعة مقادير مظبوط تماماً.'
+          : `عملت Factoring لـ ${fCount} من 4 صح — راجع الإشارات في الـ Quadratic Factoring.`,
     },
     {
       id: 'q13-domain',
@@ -351,12 +351,12 @@ export function gradeQ13(spec: Q13Spec, sub: Q13Submission): Q13GradeResult {
       authority: spec.authority,
       noteAr:
         domainMarks === 1
-          ? 'جبت أصفار المقامين وبسط المقسوم عليه قبل الاختصار — الدرجة كاملة.'
+          ? 'جبت الـ Zeroes بتاعة الـ Denominators وكمان الـ Divisor Numerator قبل الـ Cancelling — الدرجة كاملة.'
           : domainTrap === 'missedDivisorNumerator'
-            ? 'خدت نص درجة عشان جبت المقامين، بس نسيت أصفار بسط الكسر التاني بعد ÷.'
+            ? 'خدت نص درجة عشان جبت الـ Denominators، بس نسيت الـ Zeroes بتاعة الـ Divisor Numerator بعد ÷.'
             : domainTrap === 'simplifiedDomainOnly'
-              ? 'فخ شهير: جبت الـ domain بعد الاختصار. لازم نطلعه قبل أي شطب.'
-              : 'راجع أصفار المقام الأول والمقام التاني وبسط الكسر التاني.',
+              ? 'فخ شهير: جبت الـ Domain بعد الـ Cancelling. لازم نطلعه قبل ما نشطب أي Factor.'
+              : 'راجع الـ Zeroes بتاعة أول Denominator وتاني Denominator وكمان الـ Divisor Numerator.',
     },
     {
       id: 'q13-flip',
@@ -374,7 +374,7 @@ export function gradeQ13(spec: Q13Spec, sub: Q13Submission): Q13GradeResult {
       status: simplestMarks === 0.5 ? 'earned' : unreducedTrap ? 'trap' : 'missed',
       authority: spec.authority,
       noteAr: unreducedTrap
-        ? 'الكسر لسه مش في أبسط صورة — فيه أقواس مشتركة محتاجة تتشطب.'
+        ? 'الكسر لسه مش في الـ Simplest Form — فيه Common Factors محتاجة تتشطب.'
         : undefined,
     },
   ];
@@ -382,36 +382,36 @@ export function gradeQ13(spec: Q13Spec, sub: Q13Submission): Q13GradeResult {
   let feedback: WiseFeedback;
   if (earnedMarks === 3) {
     feedback = {
-      creditAr: 'كفو يا آسر، 3 من 3 كاملة في سؤال القسمة.',
-      trapAr: 'عدّيت فخ بسط المقسوم عليه والاختصار من غير ولا غلطة.',
+      creditAr: 'كفو يا آسر، 3 من 3 كاملة في سؤال الـ Rational Division.',
+      trapAr: 'عدّيت فخ الـ Divisor Numerator والـ Cancelling من غير ولا غلطة.',
       fixAr: 'ثبّت الرتم ده وخلّينا نقفل النسخة اللي بعدها لوحدك.',
       speechAr:
-        'ممتاز يا آسر، تلاتة من تلاتة كاملة في سؤال القسمة. عديت فخ أصفار بسط المقسوم عليه من غير ولا غلطة. يلا نأكدها بسؤال جديد.',
+        'ممتاز يا آسر، تلاتة من تلاتة كاملة في سؤال الـ Rational Division. عديت فخ الـ Divisor Numerator من غير ولا غلطة. يلا نأكدها بسؤال جديد.',
     };
   } else if (domainTrap === 'missedDivisorNumerator') {
     feedback = {
-      creditAr: `خدت ${earnedMarks} من 3 — التحليل والمقامين في جيبك.`,
-      trapAr: 'الفخ هنا في أصفار بسط الكسر التاني اللي بعد علامة القسمة.',
-      fixAr: `في القسمة بنستبعد كمان ${spec.roots.r2} قبل ما نقلب ونشطب. افتح أداة الـ 90 ثانية ونرجع لنفس الخطوة.`,
-      speechAr: `بص يا آسر، انت خدت ${earnedMarks} من تلاتة، وده شغل كويس. الفخ بس انك نسيت تستبعد صفر بسط الكسر التاني اللي بعد علامة القسمة. تعال نقفل الأداة دي في تسعين ثانية ونرجع لنفس السؤال.`,
+      creditAr: `خدت ${earnedMarks} من 3 — الـ Factoring والـ Denominators في جيبك.`,
+      trapAr: 'الفخ هنا في الـ Zeroes بتاعة الـ Divisor Numerator اللي بعد علامة ÷.',
+      fixAr: `في الـ Division بنستبعد كمان $${spec.roots.r2}$ قبل ما نعمل Flip & Cancel. افتح أداة الـ 90 ثانية ونرجع لنفس الخطوة.`,
+      speechAr: `بص يا آسر، انت خدت ${earnedMarks} من تلاتة، وده شغل كويس. الفخ بس انك نسيت تستبعد الـ Zeroes بتاعة الـ Divisor Numerator اللي بعد علامة القسمة. تعال نقفل الأداة دي في تسعين ثانية ونرجع لنفس السؤال.`,
       rescueNodeId: 'D2',
       trapCode: 'missedDivisorNumerator',
     };
   } else if (domainTrap === 'simplifiedDomainOnly') {
     feedback = {
-      creditAr: `خدت ${earnedMarks} من 3 — خطوة التبسيط شغالة معاك.`,
-      trapAr: 'الفخ انك حسبت الـ domain بعد الاختصار مش قبله.',
-      fixAr: 'قاعدة الامتحان: نكتب الـ domain أول ما نخلص التحليل وقبل ما نشطب أي قوس.',
-      speechAr: `بص يا آسر، انت خدت ${earnedMarks} من تلاتة، بس الفخ انك جبت الدومين بعد ما شطبت الأقواس. في الامتحان لازم تكتب الدومين بعد التحليل مباشرة وقبل أي اختصار.`,
+      creditAr: `خدت ${earnedMarks} من 3 — خطوة الـ Simplifying شغالة معاك.`,
+      trapAr: 'الفخ انك حسبت الـ Domain بعد الـ Cancelling مش قبله.',
+      fixAr: 'قاعدة الامتحان: نكتب الـ Domain أول ما نخلص الـ Factoring وقبل ما نشطب أي Factor.',
+      speechAr: `بص يا آسر، انت خدت ${earnedMarks} من تلاتة، بس الفخ انك جبت الـ Domain بعد الـ Cancelling. في الامتحان لازم تكتب الـ Domain بعد الـ Factoring مباشرة وقبل ما تشطب أي قوس.`,
       rescueNodeId: 'D1',
       trapCode: 'simplifiedDomainOnly',
     };
   } else if (fCount < 4) {
     feedback = {
       creditAr: `جمعت ${earnedMarks} من 3 لحد دلوقتي.`,
-      trapAr: 'الوقعة كانت في إشارات التحليل قبل خطوة الـ domain.',
-      fixAr: 'افتح أداة التحليل في 90 ثانية عشان تضمن إشارات الأقواس ونرجع نكمل من نفس النقطة.',
-      speechAr: `بص يا آسر، جمعت ${earnedMarks} من تلاتة، بس محتاجين نظبط إشارات التحليل الأول. افتح أداة التحليل في تسعين ثانية وهنرجع لنفس السطر على طول.`,
+      trapAr: 'الوقعة كانت في إشارات الـ Factoring قبل خطوة الـ Domain.',
+      fixAr: 'افتح أداة الـ Factoring في 90 ثانية عشان تضمن إشارات الأقواس ونرجع نكمل من نفس النقطة.',
+      speechAr: `بص يا آسر، جمعت ${earnedMarks} من تلاتة، بس محتاجين نظبط إشارات الـ Factoring الأول. افتح أداة الـ Factoring في تسعين ثانية وهنرجع لنفس السطر على طول.`,
       rescueNodeId: spec.variantKind === 'diff_of_squares' && !fChecks[0] ? 'F2' : 'F3',
       trapCode: 'factoringSignError',
     };
@@ -419,10 +419,10 @@ export function gradeQ13(spec: Q13Spec, sub: Q13Submission): Q13GradeResult {
     feedback = {
       creditAr: `قربت جداً — خدت ${earnedMarks} من 3.`,
       trapAr: unreducedTrap
-        ? 'لسه فيه عامل مشترك ما اتشطبش في الناتج النهائي.'
-        : 'راجع خطوة قلب الكسر التاني وشطب الأقواس المتشابهة.',
-      fixAr: `بعد القلب بنشطب ${formatLinearFactor(spec.roots.r1)} و ${formatLinearFactor(spec.roots.r2)} و ${formatLinearFactor(spec.roots.r4)} عشان يتبقى الناتج النهائي.`,
-      speechAr: `قربت جداً يا آسر، خدت ${earnedMarks} من تلاتة. راجع خطوة قلب الكسر التاني وشطب كل الأقواس المتشابهة عشان يطلعلك أبسط صورة.`,
+        ? 'لسه فيه Common Factor ما اتشطبش في الناتج النهائي.'
+        : 'راجع خطوة الـ Flip & Cancel وشطب كل الـ Common Factors.',
+      fixAr: `بعد الـ Flip بنشطب $${formatLinearFactor(spec.roots.r1)}$ و $${formatLinearFactor(spec.roots.r2)}$ و $${formatLinearFactor(spec.roots.r4)}$ عشان يتبقى الـ Simplest Form.`,
+      speechAr: `قربت جداً يا آسر، خدت ${earnedMarks} من تلاتة. راجع خطوة الـ Flip & Cancel وشطب كل الـ Common Factors عشان يطلعلك الـ Simplest Form.`,
       rescueNodeId: unreducedTrap ? 'R1' : rescueNodeId ?? 'N3',
       trapCode: unreducedTrap ? 'unreducedFraction' : domainTrap ?? 'flipCancelError',
     };

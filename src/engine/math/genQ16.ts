@@ -435,7 +435,7 @@ export function gradeProof(spec: Q16Spec, sub: ProofSubmission): ProofGradeResul
       status: vertexOrderRejected ? 'trap' : simMarks === 0.5 ? 'earned' : 'missed',
       authority: spec.authority,
       noteAr: vertexOrderRejected
-        ? 'ترتيب الرؤوس مش مظبوط: A قصادها C و B قصادها D، فالمثلثين △ABE ∼ △CDE مش △DCE.'
+        ? 'الـ Vertex Order مش مظبوط: $A$ قصادها $C$ و $B$ قصادها $D$، فيبقى $\\triangle ABE \\sim \\triangle CDE$ مش $\\triangle DCE$.'
         : undefined,
     },
     {
@@ -462,11 +462,11 @@ export function gradeProof(spec: Q16Spec, sub: ProofSubmission): ProofGradeResul
       status: ecIsEcf ? 'ecf' : ecMarks === 0.5 ? 'earned' : trapCode ? 'trap' : 'missed',
       authority: spec.authority,
       noteAr: ecIsEcf
-        ? 'خدت نص الدرجة بـ ECF عشان حسبت المقص صح من النسبة اللي كتبتها.'
+        ? 'خدت نص الدرجة بـ ECF عشان حسبت الـ Cross-Multiplication صح من الـ Proportion اللي كتبته.'
         : trapCode === 'invertedRatio'
-          ? 'فخ النسبة المقلوبة: عكست البسط والمقام في النسبة التانية.'
+          ? 'فخ الـ Inverted Ratio: عكست الـ Numerator والـ Denominator في الكسر التاني.'
           : trapCode === 'answeredAC'
-            ? 'حسبت طول القطر AC كله بدل EC بس!'
+            ? 'حسبت طول $AC$ كله بدل $EC$ بس!'
             : undefined,
     },
   ];
@@ -475,52 +475,52 @@ export function gradeProof(spec: Q16Spec, sub: ProofSubmission): ProofGradeResul
   if (earnedMarks === 3) {
     feedback = {
       creditAr: 'برهان مسطرة يا آسر — 3 من 3 كاملة.',
-      trapAr: 'ترتيب الرؤوس والتناسب وطول EC كلهم في الجون.',
-      fixAr: 'خلّينا نجرب نسخة جديدة بزاوية تانية عشان تثبت البرهان ده.',
+      trapAr: 'الـ Vertex Order والـ Proportion وطول $EC$ كلهم في الجون.',
+      fixAr: 'خلّينا نجرب نسخة جديدة بزاوية تانية عشان تثبّت الـ AA Similarity Proof ده.',
       speechAr:
-        'برهان مسطرة يا آسر، تلاتة من تلاتة كاملة. ترتيب الرؤوس والتناسب وطول إي سي كلهم مظبوطين. يلا نأكدها بسؤال جديد.',
+        'برهان مسطرة يا آسر، تلاتة من تلاتة كاملة. الـ Vertex Order والـ Proportion وطول EC كلهم مظبوطين. يلا نأكدها بسؤال جديد.',
     };
   } else if (vertexOrderRejected) {
     feedback = {
-      creditAr: `خدت ${earnedMarks} من 3 — جبت الزوايا صح.`,
-      trapAr: 'فخ ترتيب الرؤوس: كتبت △DCE بدل △CDE.',
-      fixAr: 'A تساوي C بالتبادل و B تساوي D، فلازم نكتب الرؤوس بنفس الترتيب: △ABE ∼ △CDE. افتح أداة التشابه 90 ثانية.',
-      speechAr: `بص يا آسر، انت خدت ${earnedMarks} من تلاتة والزوايا صح، بس وقعت في فخ ترتيب الرؤوس. زاوية إيه بتساوي سي، فلازم نكتب المثلث إيه بي إي يشابه سي دي إي بنفس الترتيب.`,
+      creditAr: `خدت ${earnedMarks} من 3 — جبت الـ Angles صح.`,
+      trapAr: 'فخ الـ Vertex Order: كتبت $\\triangle DCE$ بدل $\\triangle CDE$.',
+      fixAr: '$\\angle A = \\angle C$ بـ Alternate Interior Angles و $\\angle B = \\angle D$، فلازم نكتب الـ Vertex Order صح: $\\triangle ABE \\sim \\triangle CDE$. افتح أداة الـ Similarity 90 ثانية.',
+      speechAr: `بص يا آسر، انت خدت ${earnedMarks} من تلاتة والزوايا صح، بس وقعت في فخ الـ Vertex Order. زاوية A بتساوي C، فلازم نكتب triangle ABE similar to triangle CDE بنفس الترتيب.`,
       rescueNodeId: 'G2',
       trapCode: 'wrongVertexOrder',
     };
   } else if (trapCode === 'invertedRatio') {
     feedback = {
-      creditAr: `خدت ${earnedMarks} من 3 — البرهان نفسه سليم.`,
-      trapAr: 'فخ النسبة المقلوبة: قلبت كسر واحد في التناسب.',
-      fixAr: 'خلّي البسط دايماً من المثلث الأول والمقام من المثلث التاني: AB/CD = AE/CE.',
-      speechAr: `بص يا آسر، انت خدت ${earnedMarks} من تلاتة والبرهان تمام، بس قلبت النسبة في آخر خطوة. خلّي البسط دايماً من المثلث الأول والمقام من المثلث التاني وهتظبط معاك.`,
+      creditAr: `خدت ${earnedMarks} من 3 — الـ Proof نفسه سليم.`,
+      trapAr: 'فخ الـ Inverted Ratio: قلبت كسر واحد في الـ Proportion.',
+      fixAr: 'خلّي الـ Numerator دايماً من المثلث الأول والـ Denominator من المثلث التاني: $\\frac{AB}{CD} = \\frac{AE}{CE}$.',
+      speechAr: `بص يا آسر، انت خدت ${earnedMarks} من تلاتة والـ Proof تمام، بس قلبت الـ Ratio في آخر خطوة. خلّي الـ Numerator دايماً من المثلث الأول والـ Denominator من المثلث التاني وهتظبط معاك.`,
       rescueNodeId: 'G2',
       trapCode: 'invertedRatio',
     };
   } else if (trapCode === 'answeredAC') {
     feedback = {
       creditAr: `خدت ${earnedMarks} من 3 — شغلك مظبوط لحد قبل آخر خطوة.`,
-      trapAr: 'فخ السؤال: حسبت AC كله والمطلوب EC بس.',
-      fixAr: `اقرأ المطلوب تاني: EC = ${spec.ec} cm، مش مجموع القطر كله.`,
-      speechAr: `بص يا آسر، خدت ${earnedMarks} من تلاتة، بس الفخ انك جمعت القطر إيه سي كله والمطلوب إي سي بس.`,
+      trapAr: 'فخ السؤال: حسبت $AC$ كله والمطلوب $EC$ بس.',
+      fixAr: `اقرأ المطلوب تاني: $EC = ${spec.ec}\\text{ cm}$، مش طول $AC$ كله.`,
+      speechAr: `بص يا آسر، خدت ${earnedMarks} من تلاتة، بس الفخ انك جمعت AC كله والمطلوب EC بس.`,
       trapCode: 'answeredAC',
     };
   } else if (validAnglePairsFound.size < 2) {
     feedback = {
       creditAr: `جمعت ${earnedMarks} من 3 لحد دلوقتي.`,
-      trapAr: 'البرهان محتاج زوجين زوايا متساوية قبل سطر التشابه AA.',
-      fixAr: 'اختار زاويتين بالتبادل من التوازي وزاويتين بالتقابل بالرأس عند E. افتح أداة التوازي 90 ثانية.',
-      speechAr: `بص يا آسر، جمعت ${earnedMarks} من تلاتة. عشان نثبت التشابه بـ إيه إيه لازم نكتب زوجين زوايا متساوية الأول قبل سطر التشابه. افتح أداة التوازي في تسعين ثانية ونرجع.`,
+      trapAr: 'الـ Proof محتاج 2 Equal Angle Pairs قبل سطر الـ AA Similarity.',
+      fixAr: 'اختار Alternate Interior Angles من الـ Parallel Lines و Vertically Opposite Angles عند $E$. افتح أداة الـ Parallel Lines 90 ثانية.',
+      speechAr: `بص يا آسر، جمعت ${earnedMarks} من تلاتة. عشان نثبت الـ AA Similarity لازم نكتب زوجين زوايا متساوية الأول قبل سطر الـ Similarity. افتح أداة الـ Parallel Lines في تسعين ثانية ونرجع.`,
       rescueNodeId: 'G1',
       trapCode: 'missingAnglePair',
     };
   } else {
     feedback = {
-      creditAr: `خدت ${earnedMarks} من 3 — خطوة البرهان ماشية تمام.`,
-      trapAr: simMarks === 0 ? 'سطر التشابه AA لازم ييجي بعد سطرين الزوايا.' : 'راجع التعويض والمقص في حساب EC.',
-      fixAr: `اكتب التناسب AB/CD = AE/CE وعوّض بـ ${spec.ab}/${spec.cd} = ${spec.ae}/EC.`,
-      speechAr: `بص يا آسر، خدت ${earnedMarks} من تلاتة. راجع ترتيب سطر التشابه والتعويض في التناسب، اعمل المقص صح وهتاخد التلاتة كاملة.`,
+      creditAr: `خدت ${earnedMarks} من 3 — خطوة الـ Proof ماشية تمام.`,
+      trapAr: simMarks === 0 ? 'سطر الـ AA Similarity لازم ييجي بعد سطرين الزوايا.' : 'راجع الـ Substitution والـ Cross-Multiplication في حساب $EC$.',
+      fixAr: `اكتب الـ Proportion $\\frac{AB}{CD} = \\frac{AE}{CE}$ واعمل Substitute بـ $\\frac{${spec.ab}}{${spec.cd}} = \\frac{${spec.ae}}{EC}$.`,
+      speechAr: `بص يا آسر، خدت ${earnedMarks} من تلاتة. راجع ترتيب سطر الـ AA Similarity والـ Substitution في الـ Proportion، اعمل Cross-Multiplication صح وهتاخد التلاتة كاملة.`,
       rescueNodeId: simMarks === 0 ? 'G2' : 'E1',
       trapCode: simMarks === 0 ? 'simOrderError' : trapCode ?? 'proportionError',
     };

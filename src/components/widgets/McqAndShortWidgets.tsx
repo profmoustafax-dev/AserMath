@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Check } from 'lucide-react';
 import type { McqSpec, ShortSolveSpec } from '../../engine/math/genM01toM12';
 import type { FadeLevel } from '../../engine/math/types';
-import { KatexMath } from '../common/KatexMath';
+import { InlineMathText, KatexMath } from '../common/KatexMath';
 
 interface McqWidgetProps {
   spec: McqSpec;
@@ -26,7 +26,9 @@ export const McqWidget: React.FC<McqWidgetProps> = ({
           <span>Choose the correct answer</span>
           <span className="font-mono-num text-sky-400">1.0 Mark</span>
         </div>
-        <p className="text-sm text-slate-100 leading-relaxed">{spec.promptEn}</p>
+        <p className="text-sm text-slate-100 leading-relaxed">
+          <InlineMathText text={spec.promptEn} />
+        </p>
         {spec.promptLatex && (
           <div className="py-1">
             <KatexMath latex={spec.promptLatex} block />
@@ -147,7 +149,9 @@ export const ShortSolveWidget: React.FC<ShortSolveWidgetProps> = ({
           <span>Show step-by-step values</span>
           <span className="font-mono-num text-sky-400">{spec.maxMarks}.0 Marks</span>
         </div>
-        <p className="text-sm text-slate-100 leading-relaxed">{spec.promptEn}</p>
+        <p className="text-sm text-slate-100 leading-relaxed">
+          <InlineMathText text={spec.promptEn} />
+        </p>
         <KatexMath latex={spec.promptLatex} block />
 
         {/* Right Triangle Interactive SVG for M14 */}
@@ -191,7 +195,7 @@ export const ShortSolveWidget: React.FC<ShortSolveWidgetProps> = ({
           <div key={st.id} className="space-y-1.5">
             <div className="flex items-center justify-between text-xs">
               <label htmlFor={st.id} className="text-slate-200 font-medium">
-                {idx + 1}. {st.labelEn}
+                {idx + 1}. <InlineMathText text={st.labelEn} />
               </label>
               <span className="font-mono-num text-slate-400 shrink-0 ml-2">{st.maxMarks}m</span>
             </div>

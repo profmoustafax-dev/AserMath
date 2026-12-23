@@ -3,7 +3,7 @@ import { ArrowLeft, CheckCircle2, Wrench, X } from 'lucide-react';
 import { PREREQ_NODES } from '../../data/prereqs';
 import type { PrereqId } from '../../engine/math/types';
 import { AudioBriefingBar } from '../common/AudioBriefingBar';
-import { ArabicCoachText, KatexMath } from '../common/KatexMath';
+import { ArabicCoachText, InlineMathText, KatexMath } from '../common/KatexMath';
 import { ArchetypeWhiteboard } from '../whiteboard/ArchetypeWhiteboard';
 
 interface ToolUnlockModalProps {
@@ -144,7 +144,9 @@ export const ToolUnlockModal: React.FC<ToolUnlockModalProps> = ({
                     className="rounded-xl bg-slate-900/80 border border-slate-700 p-3.5 space-y-2.5"
                   >
                     <div className="text-xs font-mono-num text-slate-400">Check {idx + 1} of 2</div>
-                    <div className="text-sm font-medium text-slate-100">{mc.promptEn}</div>
+                    <div className="text-sm font-medium text-slate-100">
+                      <InlineMathText text={mc.promptEn} />
+                    </div>
                     {mc.promptLatex && <KatexMath latex={mc.promptLatex} block />}
 
                     <div className="grid grid-cols-2 gap-2">
@@ -172,7 +174,7 @@ export const ToolUnlockModal: React.FC<ToolUnlockModalProps> = ({
                             }}
                             className={`min-h-[44px] px-3 py-2 rounded-lg border text-xs font-medium text-left transition-colors ${style}`}
                           >
-                            {ch}
+                            <InlineMathText text={ch} />
                           </button>
                         );
                       })}

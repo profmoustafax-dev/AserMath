@@ -164,7 +164,7 @@ export function gradeSD(spec: Q15Spec, sub: Q15Submission): Q15GradeResult {
       earnedMarks: devMarks,
       status: devIsEcf ? 'ecf' : devMarks === 0.5 ? 'earned' : 'missed',
       authority: spec.authority,
-      noteAr: devIsEcf ? 'خدت نص الدرجة بـ ECF عشان طرحت صح على الـ mean بتاعك.' : undefined,
+      noteAr: devIsEcf ? 'خدت نص الدرجة بـ ECF عشان طرحت صح على الـ Mean بتاعك.' : undefined,
     },
     {
       id: 'q15-sq',
@@ -174,7 +174,7 @@ export function gradeSD(spec: Q15Spec, sub: Q15Submission): Q15GradeResult {
       status: negativeSquareTrapDetected ? 'trap' : sqIsEcf ? 'ecf' : sqMarks === 1 ? 'earned' : 'missed',
       authority: spec.authority,
       noteAr: negativeSquareTrapDetected
-        ? 'فخ الآلة الحاسبة: (-a)² لازم تطلع موجب دايماً مش سالب!'
+        ? 'فخ الـ Calculator: $(-a)^2$ لازم تطلع Positive دايماً مش Negative!'
         : undefined,
     },
     {
@@ -199,47 +199,47 @@ export function gradeSD(spec: Q15Spec, sub: Q15Submission): Q15GradeResult {
   if (earnedMarks === 3 && meanCorrect) {
     feedback = {
       creditAr: '3 من 3 مضمونة يا آسر — أسهل 3 درجات في الامتحان بقوا في جيبك.',
-      trapAr: 'ولا غلطة في الإشارات ولا في التربيع ولا في الجذر.',
-      fixAr: 'خلّينا نقفل نسخة جديدة لوحدك عشان نثبّت الدرجات دي للأبد.',
+      trapAr: 'ولا غلطة في الـ Signs ولا في الـ Squaring ولا في الـ Square Root.',
+      fixAr: 'خلّينا نقفل نسخة جديدة لوحدك عشان نثبّت الـ Standard Deviation للأبد.',
       speechAr:
-        'تلاتة من تلاتة كاملة يا آسر، أسهل تلات درجات في الامتحان بقوا في جيبك. الجدول والإشارات والجذر كلهم مظبوطين. يلا نأكدها بسؤال تاني.',
+        'تلاتة من تلاتة كاملة يا آسر، أسهل تلات درجات في الامتحان بقوا في جيبك. الجدول والـ Signs والـ Square Root كلهم مظبوطين. يلا نأكدها بسؤال تاني.',
     };
   } else if (negativeSquareTrapDetected) {
     feedback = {
-      creditAr: `خدت ${earnedMarks} من 3 — الـ mean والطرح تمام.`,
-      trapAr: 'فخ التربيع السالب: كتبت مربع عدد سالب بإشارة سالب.',
-      fixAr: 'أي رقم في عمود (x - x̄)² لازم يطلع موجب دايماً. افتح أداة الـ 90 ثانية عشان الفخ ده ما يرجعش تاني.',
-      speechAr: `بص يا آسر، انت خدت ${earnedMarks} من تلاتة، بس وقعت في فخ التربيع السالب. لما تربع رقم سالب لازم يطلع موجب دايماً. افتح أداة الإشارات في تسعين ثانية ونرجع نصلح نفس العمود.`,
+      creditAr: `خدت ${earnedMarks} من 3 — الـ Mean والطرح تمام.`,
+      trapAr: 'فخ الـ Negative Square: كتبت مربع رقم Negative بإشارة Negative.',
+      fixAr: 'أي رقم في عمود $(x - \\bar{x})^2$ لازم يطلع Positive دايماً. افتح أداة الـ 90 ثانية عشان الفخ ده ما يرجعش تاني.',
+      speechAr: `بص يا آسر، انت خدت ${earnedMarks} من تلاتة، بس وقعت في فخ الـ Negative Square. لما تعمل Square لرقم Negative لازم يطلع Positive دايماً. افتح أداة الـ Signs في تسعين ثانية ونرجع نصلح نفس العمود.`,
       rescueNodeId: 'N1',
       trapCode: 'negativeSquareTrap',
     };
   } else if (!meanCorrect && earnedMarks >= 2.0) {
     feedback = {
       creditAr: `شوف جمال الـ ECF: خدت ${earnedMarks} من 3 عشان باقي الجدول ماشي صح.`,
-      trapAr: 'الغلطة الوحيدة كانت في حساب الـ mean في أول سطر.',
-      fixAr: `اجمع القيم واقسم على ${n} تطلع ${spec.mean}، وعدّل السطر الأول بس وهتاخد الـ 3 كاملة.`,
-      speechAr: `بص يا آسر، انت خدت ${earnedMarks} من تلاتة عشان خطوات الجدول اللي تحت صح. الغلطة الوحيدة كانت في حساب المتوسط في أول سطر. اجمع الأرقام واقسم على ${n} وهتجيب التلاتة من تلاتة.`,
+      trapAr: 'الغلطة الوحيدة كانت في حساب الـ Mean في أول سطر.',
+      fixAr: `اجمع القيم واقسم على $${n}$ تطلع $\\bar{x} = ${spec.mean}$، وعدّل السطر الأول بس وهتاخد الـ 3 كاملة.`,
+      speechAr: `بص يا آسر، انت خدت ${earnedMarks} من تلاتة عشان خطوات الجدول اللي تحت صح. الغلطة الوحيدة كانت في حساب الـ Mean في أول سطر. اجمع الأرقام واقسم على ${n} وهتجيب التلاتة من تلاتة.`,
       rescueNodeId: 'S1',
       trapCode: 'meanSlipEcfSaved',
     };
   } else if (!meanCorrect) {
     feedback = {
       creditAr: `جمعت ${earnedMarks} من 3 لحد دلوقتي.`,
-      trapAr: 'الوقعة بدأت من حساب الـ mean x̄ في أول خطوة.',
-      fixAr: `مجموع القيم على عددهم (${n}) يديك x̄ = ${spec.mean}. افتح أداة الـ mean في 90 ثانية ونرجع للجدول.`,
-      speechAr: `بص يا آسر، جمعت ${earnedMarks} من تلاتة، بس محتاجين نظبط حساب المتوسط في أول سطر. افتح أداة المتوسط في تسعين ثانية ونرجع نكمل نفس الجدول.`,
+      trapAr: 'الوقعة بدأت من حساب الـ Mean $\\bar{x}$ في أول خطوة.',
+      fixAr: `مجموع القيم على عددهم ($${n}$) يديك $\\bar{x} = ${spec.mean}$. افتح أداة الـ Mean في 90 ثانية ونرجع للجدول.`,
+      speechAr: `بص يا آسر، جمعت ${earnedMarks} من تلاتة، بس محتاجين نظبط حساب الـ Mean في أول سطر. افتح أداة الـ Mean في تسعين ثانية ونرجع نكمل نفس الجدول.`,
       rescueNodeId: 'S1',
       trapCode: 'meanError',
     };
   } else {
     feedback = {
-      creditAr: `خدت ${earnedMarks} من 3 — الـ mean تمام في جيبك.`,
+      creditAr: `خدت ${earnedMarks} من 3 — الـ Mean تمام في جيبك.`,
       trapAr:
         sigmaMarks === 0
-          ? 'نسيت تقسم على n أو تاخد الجذر التربيعي في آخر سطر.'
+          ? 'نسيت تقسم على $n$ أو تاخد الـ Square Root في آخر سطر.'
           : 'فيه رقم واحد في الطرح أو الجمع محتاج مراجعة سريعة.',
-      fixAr: `تأكد إن مجموع عمود (x - x̄) يساوي صفر، واقسم المجموع على ${n} وبعدين خد الجذر.`,
-      speechAr: `بص يا آسر، انت خدت ${earnedMarks} من تلاتة والـ mean صح. راجع بس إن مجموع عمود الفروق يساوي صفر، وبعدين اقسم المجموع على ${n} وخد الجذر التربيعي.`,
+      fixAr: `تأكد إن مجموع عمود $(x - \\bar{x})$ يساوي $0$، واقسم الـ Total على $${n}$ وبعدين خد الـ Square Root.`,
+      speechAr: `بص يا آسر، انت خدت ${earnedMarks} من تلاتة والـ Mean صح. راجع بس إن مجموع عمود الـ Deviations يساوي zero، وبعدين اقسم الـ Total على ${n} وخد الـ Square Root.`,
       rescueNodeId: sigmaMarks === 0 ? 'N4' : 'S1',
       trapCode: sigmaMarks === 0 ? 'sigmaFormulaError' : 'tableArithmeticSlip',
     };

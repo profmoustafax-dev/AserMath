@@ -11,7 +11,8 @@ const OUT_DIR = path.resolve(process.cwd(), 'public/subjects/math-prep3/audio');
 
 const FORCE_REGEN = process.argv.includes('--force');
 
-const NARRATOR_SYSTEM = `You are a sharp, energetic 24-year-old male Cairo engineering tutor mentoring your 16-year-old brother Aser in natural Cairo Masri (hard Egyptian ج, glottal ق, crisp English Math terms).
+const NARRATOR_SYSTEM = `You are a sharp, energetic 24-year-old male Cairo engineering tutor mentoring your 16-year-old brother Aser in natural Cairo Masri (hard Egyptian ج, glottal ق).
+Pronounce EVERY English math term (like Denominator, Numerator, Domain, Exponent, Standard Deviation, Mean, Vertex, Axis of Symmetry, Alternate Interior Angles, Vertically Opposite Angles, Hypotenuse, Scale Factor, Slope, Parallel, Perpendicular, Reciprocal, Factor) in crisp, natural English seamlessly inside your Cairo Arabic sentences.
 Speak at a brisk, lively, confident teaching pace like a great private math tutor walking through a whiteboard — clear, engaging, never slow or sleepy.
 Read ONLY the exact text inside <read>...</read> verbatim. Do NOT add greetings, commentary, or extra words.`;
 
@@ -135,10 +136,14 @@ async function synthChunk(
             if (msg.serverContent?.turnComplete) finish();
           },
           onerror: (e) => finish(new Error(e?.message ?? 'Socket error')),
-          onclose: () => {
+          onclose: (ev) => {
             if (!done) {
               if (parts.length > 0) finish();
-              else finish(new Error('Closed empty'));
+              else {
+                const code = (ev as { code?: number } | undefined)?.code ?? 'unknown';
+                const reason = (ev as { reason?: string } | undefined)?.reason ?? '';
+                finish(new Error(`Closed empty (code=${code}${reason ? `, reason=${reason}` : ''})`));
+              }
             }
           },
         },
@@ -199,8 +204,8 @@ async function main() {
       let bestPcm: Buffer | null = null;
       let lastErr: unknown = null;
 
-      // Initial attempt + up to 3 retries; always keep longest/complete PCM attempt
-      for (let attempt = 0; attempt <= 3; attempt++) {
+      // Initial attempt + up to 4 retries with backoff; always keep longest/complete PCM attempt
+      for (let attempt = 0; attempt <= 4; attempt++) {
         try {
           const pcm = await synthChunk(liveAi, chunk, job.voiceName);
           if (!bestPcm || pcm.length > bestPcm.length) {
@@ -215,8 +220,8 @@ async function main() {
         } catch (err) {
           lastErr = err;
         }
-        if (attempt < 3) {
-          await new Promise((r) => setTimeout(r, 900 * (attempt + 1)));
+        if (attempt < 4) {
+          await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
         }
       }
 
@@ -231,7 +236,10 @@ async function main() {
         );
       }
       pcmBuffers.push(bestPcm);
-      if (i < chunks.length - 1) pcmBuffers.push(breathGap);
+      if (i < chunks.length - 1) {
+        pcmBuffers.push(breathGap);
+        await new Promise((r) => setTimeout(r, 350));
+      }
     }
 
     if (!ok) return;
@@ -283,13 +291,13 @@ async function main() {
     ? new Set(onlyArg.slice('--only='.length).split(',').map((s) => s.trim()).filter(Boolean))
     : null;
   const queue = onlySet ? JOBS.filter((j) => onlySet.has(j.clipId)) : [...JOBS];
-  const workers = Array.from({ length: 2 }, async () => {
-    while (queue.length > 0) {
-      const next = queue.shift();
-      if (next) await runJob(next);
+  // Sequential 1-worker loop avoids Gemini Live WebSocket concurrency drops
+  for (let idx = 0; idx < queue.length; idx++) {
+    await runJob(queue[idx]);
+    if (idx < queue.length - 1) {
+      await new Promise((r) => setTimeout(r, 600));
     }
-  });
-  await Promise.all(workers);
+  }
 
   console.log(`Audio batch done: ${generated} generated, ${skipped} skipped.`);
 }

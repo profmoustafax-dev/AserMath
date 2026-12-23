@@ -118,30 +118,30 @@ export function genMcq(archetypeId: ArchetypeId, seed: number): McqSpec {
             {
               labelLatex: `x^{${totalTop + c * d}}`,
               trapCode: 'addedInsteadOfSubtracted',
-              trapNoteAr: 'في القسمة بنطرح الأسس مش بنجمعها.',
+              trapNoteAr: 'في القسمة بنطرح الـ Exponents مش بنجمعها.',
             },
             {
               labelLatex: `x^{${a + b - (c + d)}}`,
               trapCode: 'addedPowerOfPower',
-              trapNoteAr: 'قوة القوة (x^a)^b بنضرب الأسس مش بنجمعها.',
+              trapNoteAr: 'في الـ Power of a Power $(x^a)^b$ بنضرب الـ Exponents مش بنجمعها.',
             },
             {
               labelLatex: diff === -1 ? 'x' : `x^{${diff + 2}}`,
               trapCode: 'signError',
-              trapNoteAr: 'راجع إشارة طرح الأسس (اللي فوق ناقص اللي تحت).',
+              trapNoteAr: 'راجع إشارة طرح الـ Exponents (الـ Numerator ناقص الـ Denominator).',
             },
           ]
         );
         return {
           archetypeId: 'M01',
           seed,
-          promptEn: 'What is the simplest form of the expression (for x ≠ 0)?',
+          promptEn: 'What is the simplest form of the expression (for $x \\neq 0$)?',
           promptLatex: `\\frac{(x^{${a}})^{${b}}}{(x^{${c}})^{${d}}}`,
           options,
           correctOptionId,
           rescueNodeId: 'N2',
-          solutionAr: `قوة القوة بنضرب الأسس: فوق x^{${totalTop}} وتحت x^{${c * d}}، وفي القسمة بنطرح الأسس يطلع الناتج ${diff === -1 ? '1/x' : `x^${diff}`}.`,
-          solutionSpeechAr: `بص يا آسر، لما تلاقي قوس مرفوع لأس بنضرب الأسس، وبعدين في القسمة بنطرح أس البسط ناقص أس المقام.`,
+          solutionAr: `في الـ Power of a Power بنضرب الـ Exponents: في الـ Numerator $x^{${totalTop}}$ وفي الـ Denominator $x^{${c * d}}$، وفي القسمة بنطرح الـ Exponents يطلع الناتج $${diff === -1 ? '\\frac{1}{x}' : diff === 1 ? 'x' : diff === 0 ? '1' : `x^{${diff}}`}$.`,
+          solutionSpeechAr: `بص يا آسر، لما تلاقي Power of a Power بنضرب الـ Exponents، وبعدين في القسمة بنطرح الـ Exponent بتاع الـ Numerator ناقص الـ Exponent بتاع الـ Denominator.`,
           authority: 'practice-estimate',
         };
       } else {
@@ -153,8 +153,8 @@ export function genMcq(archetypeId: ArchetypeId, seed: number): McqSpec {
           rng,
           { labelLatex: `a^{${ans}}` },
           [
-            { labelLatex: `a^{${p + q + r}}`, trapCode: 'addedPowerOfPower', trapNoteAr: 'ضرب القوس في الأس الأول: p×q مش p+q.' },
-            { labelLatex: `a^{${p * q * r}}`, trapCode: 'multipliedExponents', trapNoteAr: 'في الضرب بنجمع الأسس مش بنضربها.' },
+            { labelLatex: `a^{${p + q + r}}`, trapCode: 'addedPowerOfPower', trapNoteAr: 'في الـ Power of a Power بنضرب $p \\times q$ مش بنجمع $p + q$.' },
+            { labelLatex: `a^{${p * q * r}}`, trapCode: 'multipliedExponents', trapNoteAr: 'في الضرب لنفس الـ Base بنجمع الـ Exponents مش بنضربها.' },
             { labelLatex: `a^{${ans + 2}}`, trapCode: 'arithmeticSlip', trapNoteAr: 'راجع الجمع.' },
           ]
         );
@@ -166,8 +166,8 @@ export function genMcq(archetypeId: ArchetypeId, seed: number): McqSpec {
           options,
           correctOptionId,
           rescueNodeId: 'N2',
-          solutionAr: `أولاً (a^${p})^${q} = a^${p * q}، وبعدين نجمع الأسس مع a^${r} تطلع a^${ans}.`,
-          solutionSpeechAr: `أول خطوة نفك القوس بضرب الأسس، وبعدين في الضرب لنفس الأساس بنجمع الأسس.`,
+          solutionAr: `أول خطوة $(a^{${p}})^{${q}} = a^{${p * q}}$ بضرب الـ Exponents، وبعدين نجمع الـ Exponents مع $a^{${r}}$ تطلع $a^{${ans}}$.`,
+          solutionSpeechAr: `أول خطوة نفك الـ Power of a Power بضرب الـ Exponents، وبعدين في الضرب لنفس الـ Base بنجمع الـ Exponents.`,
           authority: 'practice-estimate',
         };
       }
@@ -184,21 +184,21 @@ export function genMcq(archetypeId: ArchetypeId, seed: number): McqSpec {
         rng,
         { labelLatex: `${h}` },
         [
-          { labelLatex: `${-h}`, trapCode: 'droppedNegativeInVertex', trapNoteAr: 'القانون h = -b / (2a) فيه سالب في البسط!' },
-          { labelLatex: `${2 * h}`, trapCode: 'forgotDivideBy2', trapNoteAr: 'نسيت تضرب a في 2 في المقام (2a).' },
-          { labelLatex: `${c}`, trapCode: 'pickedConstant', trapNoteAr: 'الثابت c ده تقاطع محور الصادات مش إحداثي الرأس h.' },
+          { labelLatex: `${-h}`, trapCode: 'droppedNegativeInVertex', trapNoteAr: 'قانون الـ Vertex هو $h = \\frac{-b}{2a}$ — فيه إشارة Negative في الـ Numerator!' },
+          { labelLatex: `${2 * h}`, trapCode: 'forgotDivideBy2', trapNoteAr: 'نسيت تضرب $a$ في $2$ في الـ Denominator ($2a$).' },
+          { labelLatex: `${c}`, trapCode: 'pickedConstant', trapNoteAr: 'الـ Constant $c$ ده الـ y-intercept مش الـ x-coordinate بتاع الـ Vertex $h$.' },
         ]
       );
       return {
         archetypeId: 'M02',
         seed,
-        promptEn: 'If (h, k) is the vertex of the curve of f, what is the value of h?',
+        promptEn: 'If $(h, k)$ is the vertex of the curve of $f$, what is the value of $h$?',
         promptLatex: `f(x) = ${a === 1 ? '' : a}x^2 ${bTerm} + ${c}`,
         options,
         correctOptionId,
         rescueNodeId: 'N1',
-        solutionAr: `إحداثي الرأس h = -b/(2a) = ${-b}/(${2 * a}) = ${h}.`,
-        solutionSpeechAr: `قانون الرأس إتش بيساوي سالب بي على اتنين إيه. عوض بالإشارات صح هيطلعلك ${h}.`,
+        solutionAr: `قانون الـ Vertex هو $h = \\frac{-b}{2a} = \\frac{${-b}}{${2 * a}} = ${h}$.`,
+        solutionSpeechAr: `قانون الـ Vertex بيقول h equals negative b over 2 a. عوّض بالإشارات صح هيطلعلك ${h}.`,
         authority: 'practice-estimate',
       };
     }
@@ -223,21 +223,21 @@ export function genMcq(archetypeId: ArchetypeId, seed: number): McqSpec {
         rng,
         { labelLatex: ansLatex },
         [
-          { labelLatex: formatFracLatex(den, num), trapCode: 'invertedScaleFactor', trapNoteAr: 'معامل التمدد = الصورة ÷ الأصل مش الأصل ÷ الصورة!' },
-          { labelLatex: formatFracLatex(-num, den), trapCode: 'signError', trapNoteAr: 'الإشارتين زي بعض فالمعامل موجب.' },
-          { labelLatex: `${Math.abs(xBase - xImg)}`, trapCode: 'subtractedCoords', trapNoteAr: 'التمدد قسمة مش طرح.' },
+          { labelLatex: formatFracLatex(den, num), trapCode: 'invertedScaleFactor', trapNoteAr: 'الـ Dilation Scale Factor بيساوي Image ÷ Original مش العكس!' },
+          { labelLatex: formatFracLatex(-num, den), trapCode: 'signError', trapNoteAr: 'الإشارتين زي بعض فالـ Scale Factor يطلع Positive.' },
+          { labelLatex: `${Math.abs(xBase - xImg)}`, trapCode: 'subtractedCoords', trapNoteAr: 'الـ Dilation قسمة مش طرح.' },
         ]
       );
       return {
         archetypeId: 'M03',
         seed,
-        promptEn: 'Find the dilation factor centered at the origin O(0, 0) mapping A to B:',
+        promptEn: 'Find the dilation factor centered at the origin $O(0, 0)$ mapping $A$ to $B$:',
         promptLatex: `A(${xBase}, ${yBase}) \\longrightarrow B(${xImg}, ${yImg})`,
         options,
         correctOptionId,
         rescueNodeId: 'N3',
-        solutionAr: `معامل التمدد k = الصورة ÷ الأصل = ${xImg}/${xBase}.`,
-        solutionSpeechAr: `معامل التمدد دايماً بيساوي إحداثي الصورة على إحداثي الأصل، يعني نقسم إكس بتاعة بي على إكس بتاعة إيه.`,
+        solutionAr: `الـ Dilation Scale Factor هو $k = \\frac{\\text{Image}}{\\text{Original}} = \\frac{${xImg}}{${xBase}}$.`,
+        solutionSpeechAr: `الـ Dilation Scale Factor دايماً بيساوي الـ Image coordinate مقسوم على الـ Original coordinate، يعني نقسم x بتاعة B على x بتاعة A.`,
         authority: 'practice-estimate',
       };
     }
@@ -259,21 +259,21 @@ export function genMcq(archetypeId: ArchetypeId, seed: number): McqSpec {
         rng,
         { labelLatex: `${pBig}\\text{ cm}` },
         [
-          { labelLatex: `${pSmall * k * k}\\text{ cm}`, trapCode: 'squaredScaleFactor', trapNoteAr: 'نسبة المحيطين = معامل التشابه k (المساحة هي اللي k²).' },
-          { labelLatex: `${pSmall}\\text{ cm}`, trapCode: 'forgotScale', trapNoteAr: 'ده محيط المثلث الصغير بس.' },
-          { labelLatex: `${pSmall + sideBig}\\text{ cm}`, trapCode: 'addedSide', trapNoteAr: 'المحيط بيضرب في معامل التشابه مش بيتجمع.' },
+          { labelLatex: `${pSmall * k * k}\\text{ cm}`, trapCode: 'squaredScaleFactor', trapNoteAr: 'الـ Perimeter Ratio بيساوي الـ Scale Factor $k$ نفسه (الـ Area Ratio هي اللي $k^2$).' },
+          { labelLatex: `${pSmall}\\text{ cm}`, trapCode: 'forgotScale', trapNoteAr: 'ده الـ Perimeter بتاع المثلث الصغير بس.' },
+          { labelLatex: `${pSmall + sideBig}\\text{ cm}`, trapCode: 'addedSide', trapNoteAr: 'الـ Perimeter بنضربه في الـ Scale Factor مش بنجمعه.' },
         ]
       );
       return {
         archetypeId: 'M04',
         seed,
-        promptEn: `△DEF ∼ △ABC. If DE = ${s1} cm, EF = ${s2} cm, DF = ${s3} cm, and corresponding side AB = ${sideBig} cm, find the perimeter of △ABC:`,
+        promptEn: `$\\triangle DEF \\sim \\triangle ABC$. If $DE = ${s1}$ cm, $EF = ${s2}$ cm, $DF = ${s3}$ cm, and corresponding side $AB = ${sideBig}$ cm, find the perimeter of $\\triangle ABC$:`,
         promptLatex: `\\text{Perimeter}(\\triangle ABC) = \\text{?}`,
         options,
         correctOptionId,
         rescueNodeId: 'G2',
-        solutionAr: `معامل التشابه k = ${sideBig}/${s1} = ${k}. محيط الصغير = ${pSmall}، يبقى محيط الكبير = ${k} × ${pSmall} = ${pBig} cm.`,
-        solutionSpeechAr: `النسبة بين المحيطين بتساوي معامل التشابه مباشرة. نقسم الضلع الكبير على الصغير ونضرب في محيط المثلث الصغير.`,
+        solutionAr: `الـ Scale Factor هو $k = \\frac{${sideBig}}{${s1}} = ${k}$. والـ Perimeter بتاع الصغير $= ${pSmall}$، يبقى الـ Perimeter بتاع الكبير $= ${k} \\times ${pSmall} = ${pBig}\\text{ cm}$.`,
+        solutionSpeechAr: `النسبة بين الـ Perimeters بتساوي الـ Similarity Scale Factor مباشرة. نقسم الـ Corresponding Side الكبير على الصغير ونضرب في الـ Perimeter بتاع المثلث الصغير.`,
         authority: 'practice-estimate',
       };
     }
@@ -289,21 +289,21 @@ export function genMcq(archetypeId: ArchetypeId, seed: number): McqSpec {
         rng,
         { labelLatex: `${ans}` },
         [
-          { labelLatex: `${val * power}`, trapCode: 'multipliedInsteadOfPower', trapNoteAr: `(${base}^y)^${power} = ${val}^${power} مش ${val}×${power}!` },
-          { labelLatex: `${bigBase * val}`, trapCode: 'multipliedByBase', trapNoteAr: 'ما نضربش الأساس في القيمة.' },
-          { labelLatex: `${val + power}`, trapCode: 'addedPower', trapNoteAr: 'نرفع القيمة للأس مش نجمعهم.' },
+          { labelLatex: `${val * power}`, trapCode: 'multipliedInsteadOfPower', trapNoteAr: `$(${base}^y)^{${power}} = ${val}^{${power}}$ مش $${val} \\times ${power}$!` },
+          { labelLatex: `${bigBase * val}`, trapCode: 'multipliedByBase', trapNoteAr: 'ما نضربش الـ Base في القيمة.' },
+          { labelLatex: `${val + power}`, trapCode: 'addedPower', trapNoteAr: 'بنرفع القيمة للـ Exponent مش بنجمعهم.' },
         ]
       );
       return {
         archetypeId: 'M05',
         seed,
-        promptEn: `If ${base}^y = ${val}, what is the value of ${bigBase}^y?`,
+        promptEn: `If $${base}^y = ${val}$, what is the value of $${bigBase}^y$?`,
         promptLatex: `${base}^y = ${val} \\implies ${bigBase}^y = \\text{?}`,
         options,
         correctOptionId,
         rescueNodeId: 'N5',
-        solutionAr: `نكتب ${bigBase} = ${base}^${power}، يبقى ${bigBase}^y = (${base}^y)^${power} = ${val}^${power} = ${ans}.`,
-        solutionSpeechAr: `نحوّل ${bigBase} لـ ${base} أس ${power}، وبعدين نعوض بقيمة ${base} أس واي ونرفعها لأس ${power}.`,
+        solutionAr: `نكتب $${bigBase} = ${base}^{${power}}$، يبقى $${bigBase}^y = (${base}^y)^{${power}} = ${val}^{${power}} = ${ans}$.`,
+        solutionSpeechAr: `نحوّل ${bigBase} لـ ${base} to the power of ${power}، وبعدين نعمل Substitute بقيمة ${base} to the power of y ونرفعها للـ Power ${power}.`,
         authority: 'practice-estimate',
       };
     }
@@ -317,21 +317,21 @@ export function genMcq(archetypeId: ArchetypeId, seed: number): McqSpec {
           rng,
           { labelLatex: '\\varnothing' },
           [
-            { labelLatex: `\\{${r}\\}`, trapCode: 'forgotExcludedZero', trapNoteAr: `x = ${r} بيصفّر المقام كمان فمستبعد من الـ domain، يبقى الأصفار ∅!` },
-            { labelLatex: `\\{${-r}, ${r}\\}`, trapCode: 'pickedDenominatorRoots', trapNoteAr: 'دي أصفار المقام مش أصفار الدالة.' },
-            { labelLatex: `\\{${-r}\\}`, trapCode: 'signFlipped', trapNoteAr: 'البسط بيصفر عند +r بس مستبعد.' },
+            { labelLatex: `\\{${r}\\}`, trapCode: 'forgotExcludedZero', trapNoteAr: `$x = ${r}$ بيخلّي الـ Denominator يساوي $0$ كمان، فمستبعد من الـ Domain وتبقى الـ Set of Zeroes هي $\\varnothing$!` },
+            { labelLatex: `\\{${-r}, ${r}\\}`, trapCode: 'pickedDenominatorRoots', trapNoteAr: 'دي الـ Denominator Zeroes (اللي مستبعدة من الـ Domain) مش الـ Zeroes بتاعة الـ Function.' },
+            { labelLatex: `\\{${-r}\\}`, trapCode: 'signFlipped', trapNoteAr: 'الـ Numerator بيساوي $0$ عند $+${r}$ بس مستبعد من الـ Domain.' },
           ]
         );
         return {
           archetypeId: 'M06',
           seed,
-          promptEn: 'What is the set of zeroes of the rational function f?',
+          promptEn: 'What is the set of zeroes of the rational function $f$?',
           promptLatex: `f(x) = \\frac{x - ${r}}{x^2 - ${r * r}}`,
           options,
           correctOptionId,
           rescueNodeId: 'D1',
-          solutionAr: `البسط بيصفر عند x = ${r}، لكن المقام (x - ${r})(x + ${r}) بيصفر عند ${r} برضه، فالقيمة مستبعدة والأصفار ∅.`,
-          solutionSpeechAr: `خد بالك من الفخ ده يا آسر: القيمة اللي بتصفّر البسط هنا بتصفّر المقام كمان، فتبقى مستبعدة من الدومين ومجموعة الأصفار فاي.`,
+          solutionAr: `الـ Numerator بيساوي $0$ عند $x = ${r}$، لكن الـ Denominator $(x - ${r})(x + ${r})$ بيساوي $0$ عند $${r}$ برضه، فالقيمة مستبعدة من الـ Domain وتبقى الـ Set of Zeroes هي $\\varnothing$.`,
+          solutionSpeechAr: `خد بالك من الفخ ده يا آسر: القيمة اللي بتخلّي الـ Numerator يساوي zero هنا بتخلّي الـ Denominator يساوي zero كمان، فتبقى مستبعدة من الـ Domain وتبقى الـ Set of Zeroes هي empty set phi.`,
           authority: 'practice-estimate',
         };
       } else {
@@ -339,21 +339,21 @@ export function genMcq(archetypeId: ArchetypeId, seed: number): McqSpec {
           rng,
           { labelLatex: `\\{${-r}, 0\\}` },
           [
-            { labelLatex: `\\{${-r}\\}`, trapCode: 'droppedZeroRoot', trapNoteAr: 'لما تاخد x عامل مشترك x(x + r) = 0 لازم يطلع صفر كمان!' },
-            { labelLatex: `\\{${r}, 0\\}`, trapCode: 'signFlipped', trapNoteAr: 'x + r = 0 معناها x = -r مش +r.' },
-            { labelLatex: `\\{${-r}, ${r}\\}`, trapCode: 'confusedDiffSquares', trapNoteAr: 'ده مش فرق بين مربعين، فيه x في الحدين.' },
+            { labelLatex: `\\{${-r}\\}`, trapCode: 'droppedZeroRoot', trapNoteAr: `لما تاخد $x$ كـ Common Factor في $x(x + ${r}) = 0$ لازم يطلع $x = 0$ كمان!` },
+            { labelLatex: `\\{${r}, 0\\}`, trapCode: 'signFlipped', trapNoteAr: `$x + ${r} = 0$ معناها $x = ${-r}$ مش $+${r}$.` },
+            { labelLatex: `\\{${-r}, ${r}\\}`, trapCode: 'confusedDiffSquares', trapNoteAr: 'ده مش Difference of Two Squares، فيه $x$ كـ Common Factor في الحدين.' },
           ]
         );
         return {
           archetypeId: 'M06',
           seed,
-          promptEn: 'Find the set of real zeroes of the function f:',
+          promptEn: 'Find the set of real zeroes of the function $f$:',
           promptLatex: `f(x) = x^2 + ${r}x`,
           options,
           correctOptionId,
           rescueNodeId: 'F1',
-          solutionAr: `ناخد x عامل مشترك: x(x + ${r}) = 0، يبقى الأصفار هي {${-r}, 0}.`,
-          solutionSpeechAr: `خد إكس عامل مشترك الأول، هيطلعلك حلين: صفر وسالب ${r}.`,
+          solutionAr: `ناخد $x$ كـ Common Factor: $x(x + ${r}) = 0$، يبقى الـ Set of Zeroes هي $\\{${-r}, 0\\}$.`,
+          solutionSpeechAr: `خد x كـ Common Factor الأول، هيطلعلك حلين في الـ Set of Zeroes: zero و negative ${r}.`,
           authority: 'practice-estimate',
         };
       }
@@ -367,21 +367,21 @@ export function genMcq(archetypeId: ArchetypeId, seed: number): McqSpec {
         rng,
         { labelLatex: `${beta}^{\\circ}` },
         [
-          { labelLatex: `${alpha}^{\\circ}`, trapCode: 'setEqual', trapNoteAr: 'sin = cos للزوايا الحادة معناها مجموعهم 90° مش متساويين.' },
-          { labelLatex: `${180 - alpha}^{\\circ}`, trapCode: 'used180', trapNoteAr: 'المتممة مجموعها 90° مش 180°.' },
-          { labelLatex: `${Math.abs(beta - 10)}^{\\circ}`, trapCode: 'arithmeticSlip', trapNoteAr: '90 ناقص الزاوية.' },
+          { labelLatex: `${alpha}^{\\circ}`, trapCode: 'setEqual', trapNoteAr: 'لما $\\sin = \\cos$ للـ Acute Angles معناها إنهم Complementary ومجموعهم $90^{\\circ}$ مش متساويين.' },
+          { labelLatex: `${180 - alpha}^{\\circ}`, trapCode: 'used180', trapNoteAr: 'الـ Complementary Angles مجموعهم $90^{\\circ}$ مش $180^{\\circ}$.' },
+          { labelLatex: `${Math.abs(beta - 10)}^{\\circ}`, trapCode: 'arithmeticSlip', trapNoteAr: 'اطرح الزاوية من $90^{\\circ}$.' },
         ]
       );
       return {
         archetypeId: 'M07',
         seed,
-        promptEn: 'If y is an acute angle and the equation below holds, find y:',
+        promptEn: 'If $y$ is an acute angle and the equation below holds, find $y$:',
         promptLatex: `\\sin ${alpha}^{\\circ} = \\cos y`,
         options,
         correctOptionId,
         rescueNodeId: 'G3',
-        solutionAr: `طالما sin = cos والزاويتين حادتين يبقى مجموعهم 90°، إذن y = 90° - ${alpha}° = ${beta}°.`,
-        solutionSpeechAr: `طالما ساين زاوية بتساوي كوزاين زاوية تانية حادة، يبقى مجموعهم تسعين درجة. اطرح من تسعين تطلع ${beta} درجة.`,
+        solutionAr: `طالما $\\sin = \\cos$ والزاويتين Acute Angles يبقى مجموعهم $90^{\\circ}$، إذن $y = 90^{\\circ} - ${alpha}^{\\circ} = ${beta}^{\\circ}$.`,
+        solutionSpeechAr: `طالما sin زاوية بتساوي cos زاوية تانية Acute، يبقى دول Complementary Angles ومجموعهم 90 degrees. اطرح من 90 تطلع ${beta} degrees.`,
         authority: 'practice-estimate',
       };
     }
@@ -397,9 +397,9 @@ export function genMcq(archetypeId: ArchetypeId, seed: number): McqSpec {
         rng,
         { labelLatex: ansLatex },
         [
-          { labelLatex: formatFracLatex(a, b), trapCode: 'usedParallelSlope', trapNoteAr: 'ده ميل الموازي! العمودي بنقلبه ونعكس إشارته.' },
-          { labelLatex: formatFracLatex(b, a), trapCode: 'forgotNegative', trapNoteAr: 'قلبت الكسر ونسيت تعكس الإشارة.' },
-          { labelLatex: formatFracLatex(-a, b), trapCode: 'forgotReciprocal', trapNoteAr: 'عكست الإشارة ونسيت تقلب الكسر.' },
+          { labelLatex: formatFracLatex(a, b), trapCode: 'usedParallelSlope', trapNoteAr: 'ده الـ Parallel Slope! في الـ Perpendicular Slope بنقلبه ونعكس إشارته (Negative Reciprocal).' },
+          { labelLatex: formatFracLatex(b, a), trapCode: 'forgotNegative', trapNoteAr: 'قلبت الكسر ونسيت تعكس الإشارة في الـ Negative Reciprocal.' },
+          { labelLatex: formatFracLatex(-a, b), trapCode: 'forgotReciprocal', trapNoteAr: 'عكست الإشارة ونسيت تقلب الكسر في الـ Negative Reciprocal.' },
         ]
       );
       return {
@@ -410,8 +410,8 @@ export function genMcq(archetypeId: ArchetypeId, seed: number): McqSpec {
         options,
         correctOptionId,
         rescueNodeId: 'G4',
-        solutionAr: `ميل المستقيم المعطى = -a/(-b) = ${a}/${b}. ميل العمودي نقلب ونغير الإشارة يطلع -${b}/${a}.`,
-        solutionSpeechAr: `الأول نجيب ميل الخط المعطى، وبعدين للخط العمودي بنقلب الكسر ونعكس إشارته.`,
+        solutionAr: `الـ Slope بتاع الـ Given Line هو $m_1 = \\frac{-a}{-b} = \\frac{${a}}{${b}}$. وفي الـ Perpendicular Line ناخد الـ Negative Reciprocal يطلع $m_2 = -\\frac{${b}}{${a}}$.`,
+        solutionSpeechAr: `الأول نجيب الـ Slope بتاع الـ Given Line، وبعدين للـ Perpendicular Line بناخد الـ Negative Reciprocal يعني نقلب الكسر ونعكس إشارته.`,
         authority: 'practice-estimate',
       };
     }
@@ -428,21 +428,21 @@ export function genMcq(archetypeId: ArchetypeId, seed: number): McqSpec {
           rng,
           { labelLatex: `${q3}` },
           [
-            { labelLatex: `${q1 - iqr}`, trapCode: 'subtractedInsteadOfAdded', trapNoteAr: 'IQR = Q3 - Q1 فـ Q3 = Q1 + IQR بالجمع مش بالطرح.' },
+            { labelLatex: `${q1 - iqr}`, trapCode: 'subtractedInsteadOfAdded', trapNoteAr: 'الـ $\\text{IQR} = Q_3 - Q_1$ يبقى $Q_3 = Q_1 + \\text{IQR}$ بالجمع مش بالطرح.' },
             { labelLatex: `${q3 + 4}`, trapCode: 'arithmeticSlip', trapNoteAr: 'راجع الجمع.' },
-            { labelLatex: `${(q1 + q3) / 2}`, trapCode: 'computedMedian', trapNoteAr: 'المطلوب Q3 مش المتوسط.' },
+            { labelLatex: `${(q1 + q3) / 2}`, trapCode: 'computedMedian', trapNoteAr: 'المطلوب Upper Quartile $Q_3$ مش الـ Mean.' },
           ]
         );
         return {
           archetypeId: 'M09',
           seed,
-          promptEn: `If the interquartile range (IQR) is ${iqr} and the lower quartile Q₁ is ${q1}, what is the upper quartile Q₃?`,
+          promptEn: `If the interquartile range (IQR) is $${iqr}$ and the lower quartile $Q_1$ is $${q1}$, what is the upper quartile $Q_3$?`,
           promptLatex: `Q_3 - Q_1 = ${iqr},\\quad Q_1 = ${q1}`,
           options,
           correctOptionId,
           rescueNodeId: 'S2',
-          solutionAr: `من القانون IQR = Q3 - Q1 نجمع: Q3 = ${q1} + ${iqr} = ${q3}.`,
-          solutionSpeechAr: `المدى الربيعي بيساوي كيو تلاتة ناقص كيو واحد، فعشان نجيب كيو تلاتة بنجمع ${q1} زائد ${iqr}.`,
+          solutionAr: `من القانون $\\text{IQR} = Q_3 - Q_1$ نجمع: $Q_3 = ${q1} + ${iqr} = ${q3}$.`,
+          solutionSpeechAr: `الـ IQR بيساوي Q3 minus Q1، فعشان نجيب الـ Upper Quartile Q3 بنجمع ${q1} plus ${iqr}.`,
           authority: 'practice-estimate',
         };
       } else {
@@ -460,9 +460,9 @@ export function genMcq(archetypeId: ArchetypeId, seed: number): McqSpec {
           rng,
           { labelLatex: `${range}` },
           [
-            { labelLatex: `${maxVal}`, trapCode: 'pickedMaxOnly', trapNoteAr: 'ده أكبر قيمة بس — لازم تطرح أصغر قيمة.' },
-            { labelLatex: `${minVal}`, trapCode: 'pickedMinOnly', trapNoteAr: 'ده أصغر قيمة بس.' },
-            { labelLatex: `${maxLeaf - minLeaf}`, trapCode: 'ignoredStems', trapNoteAr: 'نسيت تقرأ الـ stem (العشرات) مع الـ leaf!' },
+            { labelLatex: `${maxVal}`, trapCode: 'pickedMaxOnly', trapNoteAr: 'ده الـ Max Value بس — لازم تطرح الـ Min Value.' },
+            { labelLatex: `${minVal}`, trapCode: 'pickedMinOnly', trapNoteAr: 'ده الـ Min Value بس.' },
+            { labelLatex: `${maxLeaf - minLeaf}`, trapCode: 'ignoredStems', trapNoteAr: 'نسيت تقرأ الـ Stem مع الـ Leaf!' },
           ]
         );
         return {
@@ -473,8 +473,8 @@ export function genMcq(archetypeId: ArchetypeId, seed: number): McqSpec {
           options,
           correctOptionId,
           rescueNodeId: 'S2',
-          solutionAr: `أكبر قيمة = ${maxVal} وأصغر قيمة = ${minVal}، يبقى المدى Range = ${maxVal} - ${minVal} = ${range}.`,
-          solutionSpeechAr: `المدى بيساوي أكبر رقم ناقص أصغر رقم في الجدول، يعني ${maxVal} ناقص ${minVal} يساوي ${range}.`,
+          solutionAr: `الـ Max Value $= ${maxVal}$ والـ Min Value $= ${minVal}$، يبقى الـ $\\text{Range} = ${maxVal} - ${minVal} = ${range}$.`,
+          solutionSpeechAr: `الـ Range بيساوي الـ Max Value ناقص الـ Min Value في الـ Stem-and-Leaf Diagram، يعني ${maxVal} minus ${minVal} يساوي ${range}.`,
           authority: 'practice-estimate',
         };
       }
@@ -515,14 +515,14 @@ export function genShortSolve(
       stepsSpec: [
         {
           id: 'm10-power',
-          labelEn: `Rewrite ${rhs} as ${b}^k — enter k`,
+          labelEn: `Rewrite $${rhs}$ as $${b}^k$ — enter $k$`,
           placeholder: 'e.g. 3',
           expectedValue: r,
           maxMarks: 1.0,
         },
         {
           id: 'm10-x',
-          labelEn: `Solve ${expStr} = k for x`,
+          labelEn: `Solve $${expStr} = k$ for $x$`,
           placeholder: 'x =',
           expectedValue: xAns,
           maxMarks: 1.0,
@@ -530,7 +530,7 @@ export function genShortSolve(
       ],
       rescueNodeId: 'N5',
       solutionLatex: `${b}^{${expStr}} = ${b}^{${r}} \\implies ${expStr} = ${r} \\implies x = ${xAns}`,
-      solutionAr: `نكتب ${rhs} = ${b}^${r} عشان الأساسات تتساوى، وبعدين نحل المعادلة ${expStr} = ${r} تطلع x = ${xAns}.`,
+      solutionAr: `نكتب $${rhs} = ${b}^{${r}}$ عشان الـ Bases تتساوى، وبعدين نساوي الـ Exponents: $${expStr} = ${r}$ تطلع $x = ${xAns}$.`,
       authority: 'practice-estimate',
     };
   }
@@ -546,19 +546,19 @@ export function genShortSolve(
       archetypeId: 'M11',
       seed,
       maxMarks: 2,
-      promptEn: `If the domain of f(x) is ℝ \\ {${r}}, find the value of a:`,
+      promptEn: `If the domain of $f(x)$ is $\\mathbb{R} \\setminus \\{${r}\\}$, find the value of $a$:`,
       promptLatex: `f(x) = \\frac{x + ${c}}{x^2 - ax + ${sq}}`,
       stepsSpec: [
         {
           id: 'm11-sub',
-          labelEn: `Substitute x = ${r} in denominator: (${r})² + ${sq} =`,
+          labelEn: `Substitute $x = ${r}$ in denominator: $(${r})^2 + ${sq} =$`,
           placeholder: 'Sum',
           expectedValue: 2 * sq,
           maxMarks: 1.0,
         },
         {
           id: 'm11-a',
-          labelEn: `Solve ${r}a = ${2 * sq} for a`,
+          labelEn: `Solve $${r}a = ${2 * sq}$ for $a$`,
           placeholder: 'a =',
           expectedValue: aAns,
           maxMarks: 1.0,
@@ -566,7 +566,7 @@ export function genShortSolve(
       ],
       rescueNodeId: 'D1',
       solutionLatex: `x = ${r} \\text{ makes denominator } 0 \\implies ${r}^2 - ${r}a + ${sq} = 0 \\implies ${r}a = ${2 * sq} \\implies a = ${aAns}`,
-      solutionAr: `طالما الـ domain هو ℝ \\ {${r}} يبقى x = ${r} بيصفّر المقام. نعوض يطلع ${r}a = ${2 * sq} ومنها a = ${aAns}.`,
+      solutionAr: `طالما الـ Domain هو $\\mathbb{R} \\setminus \\{${r}\\}$ يبقى $x = ${r}$ بيخلّي الـ Denominator يساوي $0$. نعمل Substitute يطلع $${r}a = ${2 * sq}$ ومنها $a = ${aAns}$.`,
       authority: 'practice-estimate',
     };
   }
@@ -585,19 +585,19 @@ export function genShortSolve(
       archetypeId: 'M12',
       seed,
       maxMarks: 2,
-      promptEn: `Find the equation of the straight line (y = mx + c) passing through the two points:`,
+      promptEn: `Find the equation of the straight line ($y = mx + c$) passing through the two points:`,
       promptLatex: `(${x1},\\, ${y1}) \\quad \\text{and} \\quad (${x2},\\, ${y2})`,
       stepsSpec: [
         {
           id: 'm12-m',
-          labelEn: 'Step 1: Compute the slope m = (y₂ − y₁) / (x₂ − x₁)',
+          labelEn: 'Step 1: Compute the slope $m = \\frac{y_2 - y_1}{x_2 - x_1}$',
           placeholder: 'm =',
           expectedValue: m,
           maxMarks: 1.0,
         },
         {
           id: 'm12-c',
-          labelEn: 'Step 2: Substitute a point to find y-intercept c',
+          labelEn: 'Step 2: Substitute a point to find y-intercept $c$',
           placeholder: 'c =',
           expectedValue: c,
           maxMarks: 1.0,
@@ -605,7 +605,7 @@ export function genShortSolve(
       ],
       rescueNodeId: 'G4',
       solutionLatex: `m = \\frac{${y2} - (${y1})}{${x2} - (${x1})} = ${m},\\quad c = ${c} \\implies y = ${m}x ${c >= 0 ? `+ ${c}` : `- ${Math.abs(c)}`}`,
-      solutionAr: `أولاً نجيب الميل m = فرق الصادات ÷ فرق السينات = ${m}، وبعدين نعوض بنقطة عشان نجيب الجزء المقطوع c = ${c}.`,
+      solutionAr: `أول خطوة نجيب الـ Slope $m = \\frac{y_2 - y_1}{x_2 - x_1} = ${m}$، وبعدين نعمل Substitute بنقطة عشان نجيب الـ y-intercept $c = ${c}$.`,
       authority: 'practice-estimate',
     };
   }
@@ -644,15 +644,15 @@ export function genShortSolve(
         {
           id: 'm14-ratio',
           labelEn: is60
-            ? 'Recall sin 60° = √3 / 2 — what is the denominator of sin 60°?'
-            : 'Recall sin 30° = 1 / 2 — enter 0.5 or 1/2',
+            ? 'Recall $\\sin 60^{\\circ} = \\frac{\\sqrt{3}}{2}$ — what is the denominator of $\\sin 60^{\\circ}$?'
+            : 'Recall $\\sin 30^{\\circ} = \\frac{1}{2}$ — enter 0.5 or 1/2',
           placeholder: is60 ? '2' : '1/2',
           expectedValue: is60 ? 2 : 0.5,
           maxMarks: 1.0,
         },
         {
           id: 'm14-x',
-          labelEn: 'Cross-multiply to find hypotenuse x (cm)',
+          labelEn: 'Cross-multiply to find hypotenuse $x$ (cm)',
           placeholder: 'x =',
           expectedValue: hyp,
           maxMarks: 2.0,
@@ -664,8 +664,8 @@ export function genShortSolve(
         ? `\\sin 60^{\\circ} = \\frac{\\sqrt{3}}{2} = \\frac{${k}\\sqrt{3}}{x} \\implies x = ${hyp}\\text{ cm}`
         : `\\sin 30^{\\circ} = \\frac{1}{2} = \\frac{${k}}{x} \\implies x = ${hyp}\\text{ cm}`,
       solutionAr: is60
-        ? `المقابل على الوتر هو sin 60° = √3/2، نعمل مقص يطلع x = ${hyp} cm.`
-        : `المقابل على الوتر هو sin 30° = 1/2، نعمل مقص يطلع x = ${hyp} cm.`,
+        ? `الـ Opposite على الـ Hypotenuse هو $\\sin 60^{\\circ} = \\frac{\\sqrt{3}}{2}$، نعمل Cross-Multiplication يطلع $x = ${hyp}\\text{ cm}$.`
+        : `الـ Opposite على الـ Hypotenuse هو $\\sin 30^{\\circ} = \\frac{1}{2}$، نعمل Cross-Multiplication يطلع $x = ${hyp}\\text{ cm}$.`,
       authority: 'practice-estimate',
     };
   } else {
@@ -675,7 +675,7 @@ export function genShortSolve(
       archetypeId: 'M14',
       seed,
       maxMarks: 3,
-      promptEn: `In right-angled △DEF at E, DE = ${leg1} cm and hypotenuse DF = ${hyp} cm. Find EF, then evaluate sin²F + cos²F:`,
+      promptEn: `In right-angled $\\triangle DEF$ at $E$, $DE = ${leg1}$ cm and hypotenuse $DF = ${hyp}$ cm. Find $EF$, then evaluate $\\sin^2 F + \\cos^2 F$:`,
       promptLatex: `DE = ${leg1}\\text{ cm},\\quad DF = ${hyp}\\text{ cm},\\quad m(\\angle E) = 90^{\\circ}`,
       rightTriangle: {
         angleDeg: 30,
@@ -687,7 +687,7 @@ export function genShortSolve(
       stepsSpec: [
         {
           id: 'm14-pyth',
-          labelEn: 'Step 1 (Pythagoras): Find EF = √(DF² − DE²)',
+          labelEn: 'Step 1 (Pythagoras): Find $EF = \\sqrt{DF^2 - DE^2}$',
           placeholder: 'EF =',
           expectedValue: leg2,
           maxMarks: 1.5,
@@ -695,14 +695,14 @@ export function genShortSolve(
         },
         {
           id: 'm14-sin',
-          labelEn: 'Step 2: Enter sin F as a fraction (e.g. 7/25)',
+          labelEn: 'Step 2: Enter $\\sin F$ as a fraction (e.g. 7/25)',
           placeholder: `${leg1}/${hyp}`,
           expectedValue: leg1 / hyp,
           maxMarks: 0.5,
         },
         {
           id: 'm14-id',
-          labelEn: 'Step 3: Evaluate sin²F + cos²F',
+          labelEn: 'Step 3: Evaluate $\\sin^2 F + \\cos^2 F$',
           placeholder: 'Value',
           expectedValue: 1,
           maxMarks: 1.0,
@@ -710,7 +710,7 @@ export function genShortSolve(
       ],
       rescueNodeId: 'G3',
       solutionLatex: `EF = \\sqrt{${hyp}^2 - ${leg1}^2} = ${leg2}\\text{ cm},\\quad \\sin^2 F + \\cos^2 F = \\left(\\frac{${leg1}}{${hyp}}\\right)^2 + \\left(\\frac{${leg2}}{${hyp}}\\right)^2 = 1`,
-      solutionAr: `من فيثاغورس EF = ${leg2} cm، ومجموع مربعي الـ sin والـ cos لنفس الزاوية يساوي 1 دايماً.`,
+      solutionAr: `من الـ Pythagorean Theorem يطلع $EF = ${leg2}\\text{ cm}$، ودايماً $\\sin^2 F + \\cos^2 F = 1$ لنفس الزاوية.`,
       authority: 'practice-estimate',
     };
   }
@@ -760,7 +760,7 @@ export function gradeShortSolve(
       earnedMarks: got,
       status: exact ? 'earned' : ecf ? 'ecf' : 'missed',
       authority: spec.authority,
-      noteAr: ecf ? 'خدت الدرجة بـ ECF عشان عوضت صح بنفس الميل اللي طلعته.' : undefined,
+      noteAr: ecf ? 'خدت الدرجة بـ ECF عشان عملت Substitute صح بنفس الـ Slope اللي طلعته.' : undefined,
     });
   });
 
