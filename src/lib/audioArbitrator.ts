@@ -1,4 +1,5 @@
 import { apiUrl, assetUrl, SUBJECT_ID, STUDENT_ALIAS } from './apiConfig';
+import { getOfflineClip, putOfflineClip } from './offlineAudioDb';
 
 export type AudioStatus = 'idle' | 'loading' | 'playing' | 'needs_tap' | 'fallback_text';
 
@@ -210,6 +211,7 @@ class AudioArbitrator {
     }
 
     const cacheKey = `${clipId ?? ''}|${mode}|${voiceVariant}|${speechText.trim()}`;
+    const storageKey = clipId || cacheKey;
     const cachedBlob = this.blobCache.get(cacheKey) ?? null;
 
     const ac = new AbortController();
@@ -221,6 +223,11 @@ class AudioArbitrator {
 
     try {
       let audioBlob: Blob | null = cachedBlob;
+
+      // 0. Check permanent IndexedDB offline store FIRST (0ms, iOS Safari Airplane-Mode safe!)
+      if (!audioBlob) {
+        audioBlob = await getOfflineClip(storageKey);
+      }
 
       // 1. Try pre-generated static .m4a library first (instant, zero quota, offline-ready!)
       if (!audioBlob && clipId) {
@@ -278,6 +285,7 @@ class AudioArbitrator {
       }
 
       this.putCache(cacheKey, audioBlob);
+      void putOfflineClip(storageKey, audioBlob);
 
       if (this.currentObjectUrl) {
         URL.revokeObjectURL(this.currentObjectUrl);

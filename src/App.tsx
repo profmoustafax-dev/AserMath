@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { ARCHETYPES } from './data/archetypes';
 import { PREREQ_NODES } from './data/prereqs';
+import { OfflineAudioCard } from './components/common/OfflineAudioCard';
 import {
   computeArchetypeRoi,
   computeDaysLeftToExam,
@@ -713,6 +714,9 @@ export default function App() {
                     </div>
                   </div>
                 </section>
+
+                {/* Permanent IndexedDB Offline Audio Download for iPhone / PWA */}
+                <OfflineAudioCard />
               </div>
             )}
 
