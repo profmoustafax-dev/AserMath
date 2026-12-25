@@ -13,6 +13,7 @@ import {
   ShieldCheck,
   Target,
 } from 'lucide-react';
+import { parseDrop } from './aser/contract';
 import { ARCHETYPES } from './data/archetypes';
 import { PREREQ_NODES } from './data/prereqs';
 import { OfflineAudioCard } from './components/common/OfflineAudioCard';
@@ -96,6 +97,10 @@ export default function App() {
       if (alive) {
         setState(loaded);
         setHydrated(true);
+        const drop = parseDrop(window.location.search);
+        if (drop && drop.archetypeId in loaded.archetypes) {
+          setActiveMission({ archetypeId: drop.archetypeId as ArchetypeId });
+        }
       }
     });
     return () => {
