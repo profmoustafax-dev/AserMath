@@ -1,33 +1,120 @@
 import React, { useMemo } from 'react';
 import { ARCHETYPES } from '../data/archetypes';
-import { OFFICIAL_MODELS } from '../data/officialModels';
-import { genMcq, type McqSpec } from '../engine/math/genM01toM12';
+import { OFFICIAL_MODELS, type OfficialModelQuestionSummary } from '../data/officialModels';
+import {
+  genMcq,
+  genShortSolve,
+  gradeShortSolve,
+  type McqSpec,
+  type ShortSolveSpec,
+} from '../engine/math/genM01toM12';
+import { approxEq, parseNumericInput } from '../engine/math/prng';
 import { ArchetypeWhiteboard } from '../components/whiteboard/ArchetypeWhiteboard';
 import { AudioBriefingBar } from '../components/common/AudioBriefingBar';
-import { ArabicCoachText, KatexMath } from '../components/common/KatexMath';
+import { ArabicCoachText, InlineMathText, KatexMath } from '../components/common/KatexMath';
 import { parseDrop } from './contract';
 import {
   GuidedMissionWizard,
-  type WizardExamQuestion,
+  pickDiverseQuestions,
+  shuffleMcqOptions,
+  type WizardAnswer,
   type WizardLessonBundle,
-  type WizardPracticeQuestion,
+  type WizardQuestion,
 } from './GuidedMissionWizard';
 import type { ArchetypeId } from '../engine/math/types';
 
 const MCQ_IDS: ArchetypeId[] = ['M01', 'M02', 'M03', 'M04', 'M05', 'M06', 'M07', 'M08', 'M09'];
+const SHORT_SOLVE_IDS: Array<'M10' | 'M11' | 'M12' | 'M14'> = ['M10', 'M11', 'M12', 'M14'];
 
-function mcqToPractice(spec: McqSpec, key: string): WizardPracticeQuestion {
+function isShortSolveId(id: ArchetypeId): id is 'M10' | 'M11' | 'M12' | 'M14' {
+  return id === 'M10' || id === 'M11' || id === 'M12' || id === 'M14';
+}
+
+function normalizeMathSymbolic(raw: string): string {
+  return raw
+    .toLowerCase()
+    .replace(/−/g, '-')
+    .replace(/\\text\{[^}]*\}/g, '')
+    .replace(/\\mathbb\{r\}\\setminus/g, '')
+    .replace(/\\left|\\right|\\;|\\,|\\quad/g, '')
+    .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '$1/$2')
+    .replace(/\\sqrt\{([^}]+)\}/g, 'sqrt($1)')
+    .replace(/\s+/g, '')
+    .replace(/^(x|a|y|m|θ|theta|ec|bc|ef|k|h)=/i, '')
+    .replace(/^\{|\}$/g, '')
+    .replace(/(cm|°|\^\{\\circ\})$/i, '')
+    .trim();
+}
+
+function matchOfficialMathAnswer(rawInput: string, h: OfficialModelQuestionSummary): boolean {
+  const trimmed = rawInput.trim();
+  if (!trimmed) return false;
+
+  const normInput = normalizeMathSymbolic(trimmed);
+  const normEcho = normalizeMathSymbolic(h.bookletEcho);
+  const normLatex = normalizeMathSymbolic(h.officialAnswerLatex);
+
+  if (normInput === normEcho || normInput === normLatex) return true;
+
+  // Numeric equivalence (handles fractions like -1/2 == -0.5 and decimals within 0.05)
+  const numIn = parseNumericInput(normInput);
+  const numEcho = parseNumericInput(normEcho);
+  if (numIn !== null && numEcho !== null && approxEq(numIn, numEcho, 0.05)) {
+    return true;
+  }
+
+  // Handle sets/tuples like "-6, 2" == "2, -6"
+  if (normEcho.includes(',') && normInput.includes(',')) {
+    const aParts = normInput
+      .replace(/[()]/g, '')
+      .split(',')
+      .map((s) => s.trim())
+      .sort()
+      .join(',');
+    const bParts = normEcho
+      .replace(/[()]/g, '')
+      .split(',')
+      .map((s) => s.trim())
+      .sort()
+      .join(',');
+    if (aParts === bParts) return true;
+  }
+
+  return false;
+}
+
+function mcqToWizardQuestion(spec: McqSpec, key: string): WizardQuestion {
   const correctIdx = Math.max(
     0,
     spec.options.findIndex((o) => o.id === spec.correctOptionId),
   );
   const trapNote = spec.options.find((o) => !o.isCorrect && o.trapNoteAr)?.trapNoteAr;
+  const correctOpt = spec.options[correctIdx];
+
   return {
     id: key,
+    baseId: `mcq-${spec.archetypeId}-${spec.seed}`,
+    formatBadge: `MCQ (${spec.archetypeId})`,
+    kind: 'mcq',
+    dir: 'ltr',
+    context: spec.stemLeaf ? (
+      <div className="space-y-1.5 font-mono text-xs" dir="ltr">
+        <div className="font-bold text-amber-300">Stem-and-Leaf Diagram</div>
+        {spec.stemLeaf.rows.map((r) => (
+          <div key={r.stem} className="flex items-center gap-2">
+            <span className="w-6 text-right font-bold text-sky-300 border-r border-slate-600 pr-2">
+              {r.stem}
+            </span>
+            <span className="tracking-widest text-white">{r.leaves.join('  ')}</span>
+          </div>
+        ))}
+        <div className="text-[11px] text-slate-400 pt-1">{spec.stemLeaf.keyText}</div>
+      </div>
+    ) : undefined,
     prompt: (
       <div className="space-y-2" dir="ltr">
         <div>
-          <ArabicCoachText text={spec.promptEn} />
+          <InlineMathText text={spec.promptEn} />
         </div>
         {spec.promptLatex && <KatexMath latex={spec.promptLatex} block />}
       </div>
@@ -37,136 +124,238 @@ function mcqToPractice(spec: McqSpec, key: string): WizardPracticeQuestion {
     ),
     correctIndex: correctIdx,
     hint: <ArabicCoachText text={trapNote ?? spec.solutionSpeechAr} />,
-    whyRight: <ArabicCoachText text={spec.solutionAr} />,
-    whyWrong: (
-      <div className="space-y-1">
-        {trapNote && <ArabicCoachText text={trapNote} />}
-        <ArabicCoachText text={spec.solutionAr} />
-      </div>
-    ),
-    dir: 'ltr',
+    grade: (ans: WizardAnswer) => {
+      const ok = ans.mcqIndex === correctIdx;
+      const pickedOpt = typeof ans.mcqIndex === 'number' ? spec.options[ans.mcqIndex] : undefined;
+      return {
+        isCorrect: ok,
+        userAnswerDisplay: pickedOpt ? <KatexMath latex={pickedOpt.labelLatex} /> : '—',
+        modelAnswerDisplay: <KatexMath latex={correctOpt.labelLatex} />,
+        whyRight: <ArabicCoachText text={spec.solutionAr} />,
+        whyWrong: (
+          <div className="space-y-1">
+            {pickedOpt?.trapNoteAr && <ArabicCoachText text={pickedOpt.trapNoteAr} />}
+            <ArabicCoachText text={spec.solutionAr} />
+          </div>
+        ),
+        explanation: <ArabicCoachText text={spec.solutionAr} />,
+      };
+    },
   };
 }
 
-function mcqToExam(spec: McqSpec, key: string): WizardExamQuestion {
-  const p = mcqToPractice(spec, key);
+function shortSolveToWizardQuestion(spec: ShortSolveSpec, key: string): WizardQuestion {
   return {
     id: key,
-    prompt: p.prompt,
-    options: p.options,
-    correctIndex: p.correctIndex,
-    explanation: p.whyRight,
+    baseId: `ss-${spec.archetypeId}-${spec.seed}`,
+    formatBadge: `Short Solve (${spec.archetypeId})`,
+    kind: 'multi_input',
     dir: 'ltr',
+    prompt: (
+      <div className="space-y-2" dir="ltr">
+        <div>
+          <InlineMathText text={spec.promptEn} />
+        </div>
+        <KatexMath latex={spec.promptLatex} block />
+      </div>
+    ),
+    inputs: spec.stepsSpec.map((st) => ({
+      id: st.id,
+      label: <InlineMathText text={st.labelEn} />,
+      placeholder: st.placeholder,
+      unit: st.unit,
+      dir: 'ltr' as const,
+    })),
+    hint: <ArabicCoachText text={spec.solutionAr} />,
+    grade: (ans: WizardAnswer) => {
+      const inputs = ans.multiInput ?? {};
+      const res = gradeShortSolve(spec, inputs);
+      const userParts = spec.stepsSpec.map((st) => `${st.placeholder} ${inputs[st.id] || '—'}`).join(' , ');
+      return {
+        isCorrect: res.passed,
+        userAnswerDisplay: <span dir="ltr">{userParts}</span>,
+        modelAnswerDisplay: <KatexMath latex={spec.solutionLatex} />,
+        whyRight: <ArabicCoachText text={spec.solutionAr} />,
+        whyWrong: (
+          <div className="space-y-1">
+            <ArabicCoachText text={res.feedback.creditAr} />
+            <ArabicCoachText text={spec.solutionAr} />
+          </div>
+        ),
+        explanation: <ArabicCoachText text={spec.solutionAr} />,
+      };
+    },
+  };
+}
+
+function firstMoveToWizardQuestion(archId: ArchetypeId, key: string): WizardQuestion {
+  const meta = ARCHETYPES[archId];
+  const rawIdx = Math.max(
+    0,
+    meta.firstMoveOptions.findIndex((o) => o.isCorrect),
+  );
+  const { options, correctIndex } = shuffleMcqOptions(meta.firstMoveOptions, rawIdx);
+  return {
+    id: key,
+    baseId: `fm-${archId}`,
+    formatBadge: 'First-Move Strategy',
+    kind: 'mcq',
+    dir: 'ltr',
+    prompt: (
+      <div dir="ltr">
+        For <strong>{meta.titleEn}</strong>, what is the exact FIRST step to solve it?
+      </div>
+    ),
+    options: options.map((o) => <InlineMathText text={o.labelEn} />),
+    correctIndex,
+    hint: <ArabicCoachText text={meta.briefingAr.slice(0, 180) + '...'} />,
+    grade: (ans: WizardAnswer) => {
+      const ok = ans.mcqIndex === correctIndex;
+      const picked = typeof ans.mcqIndex === 'number' ? options[ans.mcqIndex] : undefined;
+      return {
+        isCorrect: ok,
+        userAnswerDisplay: picked ? <InlineMathText text={picked.labelEn} /> : '—',
+        modelAnswerDisplay: <InlineMathText text={options[correctIndex].labelEn} />,
+        whyRight: <ArabicCoachText text={meta.briefingAr} />,
+        whyWrong: <ArabicCoachText text={meta.briefingAr} />,
+        explanation: <ArabicCoachText text={meta.briefingAr} />,
+      };
+    },
+  };
+}
+
+function officialModelWrittenQuestion(
+  h: OfficialModelQuestionSummary,
+  modelNum: number,
+  key: string,
+): WizardQuestion {
+  const meta = ARCHETYPES[h.archetypeId];
+  return {
+    id: key,
+    baseId: `om-${modelNum}-q${h.qNum}-${h.archetypeId}`,
+    formatBadge: `MOE Model Written`,
+    kind: 'text',
+    dir: 'ltr',
+    inputDir: 'ltr',
+    context: `Official MOE Guiding Model ${modelNum} · ${meta.shortLabel} (${h.marks} marks)`,
+    prompt: (
+      <div className="space-y-2" dir="ltr">
+        <div>Solve and type your final answer:</div>
+        <KatexMath latex={h.stemLatex} block />
+      </div>
+    ),
+    placeholder: 'Type answer (e.g. 2, -1/2, 2x+1)...',
+    hint: <ArabicCoachText text={meta.briefingAr.slice(0, 190) + '...'} />,
+    grade: (ans: WizardAnswer) => {
+      const raw = (ans.text ?? '').trim();
+      const ok = matchOfficialMathAnswer(raw, h);
+      return {
+        isCorrect: ok,
+        userAnswerDisplay: <span dir="ltr">{raw || '—'}</span>,
+        modelAnswerDisplay: <KatexMath latex={h.officialAnswerLatex} />,
+        whyRight: <ArabicCoachText text={meta.briefingAr} />,
+        whyWrong: <ArabicCoachText text={meta.briefingAr} />,
+        explanation: <ArabicCoachText text={meta.briefingAr} />,
+      };
+    },
   };
 }
 
 export const GuidedMissionHost: React.FC = () => {
   const params = useMemo(() => parseDrop(window.location.search), []);
 
+  // Fresh random seed every session so Aser NEVER sees the exact same numbers twice!
+  const sessionSeed = useMemo(
+    () => (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0,
+    [],
+  );
+
   const lesson = useMemo<WizardLessonBundle | null>(() => {
     if (!params) return null;
     const archId = (params.archetypeId in ARCHETYPES ? params.archetypeId : 'M15') as ArchetypeId;
     const meta = ARCHETYPES[archId];
-    const seedBase = Number(params.dropId.replace(/\D/g, '').slice(-5) || '2026') + 17;
+    const dropNoise = Number(params.dropId.replace(/\D/g, '').slice(-5) || '2026');
+    const baseSeed = ((sessionSeed + dropNoise * 131) >>> 0) || 4242;
 
-    const isDirectMcq = MCQ_IDS.includes(archId);
-    const practice2: WizardPracticeQuestion[] = [];
-    const exam5: WizardExamQuestion[] = [];
-
-    if (isDirectMcq) {
-      practice2.push(mcqToPractice(genMcq(archId, seedBase + 1), `${archId}-p1`));
-      practice2.push(mcqToPractice(genMcq(archId, seedBase + 2), `${archId}-p2`));
-      for (let i = 0; i < 5; i++) {
-        exam5.push(mcqToExam(genMcq(archId, seedBase + 10 + i * 7), `${archId}-e${i}`));
-      }
-    } else {
-      // For heavy written archetypes (M10-M17):
-      // Practice Q1: First-move tactical strategy check from ARCHETYPES[archId]
-      const fmCorrect = Math.max(
-        0,
-        meta.firstMoveOptions.findIndex((o) => o.isCorrect),
-      );
-      practice2.push({
-        id: `${archId}-fm`,
-        prompt: (
-          <div dir="ltr">
-            For <strong>{meta.titleEn}</strong>, what is the exact FIRST step to solve it?
-          </div>
-        ),
-        options: meta.firstMoveOptions.map((o) => <ArabicCoachText text={o.labelEn} />),
-        correctIndex: fmCorrect,
-        hint: <ArabicCoachText text={meta.briefingAr.slice(0, 180) + '...'} />,
-        whyRight: <ArabicCoachText text={meta.briefingAr} />,
-        whyWrong: <ArabicCoachText text={meta.briefingAr} />,
-        dir: 'ltr',
-      });
-
-      // Practice Q2: Official MOE Guiding Model highlight for this archetype (or related MCQ)
-      const matchingHighlights = OFFICIAL_MODELS.filter((m) => !m.isSealedMirror).flatMap((m) =>
-        m.highlights.filter((h) => h.archetypeId === archId),
-      );
-      const otherHighlights = OFFICIAL_MODELS.filter((m) => !m.isSealedMirror).flatMap((m) =>
-        m.highlights.filter((h) => h.archetypeId !== archId),
-      );
-
-      if (matchingHighlights.length >= 1) {
-        const h0 = matchingHighlights[0];
-        const distractors = otherHighlights
-          .filter((d) => d.officialAnswerLatex !== h0.officialAnswerLatex)
-          .slice(0, 3);
-        const opts = [h0.officialAnswerLatex, ...distractors.map((d) => d.officialAnswerLatex)];
-        practice2.push({
-          id: `${archId}-om0`,
-          prompt: (
-            <div className="space-y-2" dir="ltr">
-              <div>Select the verified MOE exam answer for:</div>
-              <KatexMath latex={h0.stemLatex} block />
-            </div>
-          ),
-          options: opts.map((lx) => <KatexMath latex={lx} />),
-          correctIndex: 0,
-          hint: <ArabicCoachText text={meta.briefingAr.slice(0, 180) + '...'} />,
-          whyRight: <ArabicCoachText text={meta.briefingAr} />,
-          whyWrong: <ArabicCoachText text={meta.briefingAr} />,
-          dir: 'ltr',
-        });
-      } else {
-        practice2.push(mcqToPractice(genMcq('M01', seedBase + 2), `${archId}-p2`));
-      }
-
-      // Exam 5 questions: matching official model highlights + fresh generated Math MCQs
-      const extraMatches = matchingHighlights.slice(1, 3);
-      for (let i = 0; i < extraMatches.length; i++) {
-        const hm = extraMatches[i];
-        const dist = otherHighlights
-          .filter((d) => d.officialAnswerLatex !== hm.officialAnswerLatex)
-          .slice(i * 2, i * 2 + 3);
-        const rawOpts = [hm.officialAnswerLatex, ...dist.map((d) => d.officialAnswerLatex)];
-        // Deterministic rotation so correct answer isn't always index 0
-        const rot = (i + 1) % rawOpts.length;
-        const rotated = [...rawOpts.slice(rawOpts.length - rot), ...rawOpts.slice(0, rawOpts.length - rot)];
-        exam5.push({
-          id: `${archId}-exm-${i}`,
-          prompt: (
-            <div className="space-y-2" dir="ltr">
-              <div>Official Model Exam Item ({meta.shortLabel}):</div>
-              <KatexMath latex={hm.stemLatex} block />
-            </div>
-          ),
-          options: rotated.map((lx) => <KatexMath latex={lx} />),
-          correctIndex: rot,
-          explanation: <ArabicCoachText text={meta.briefingAr} />,
-          dir: 'ltr',
-        });
-      }
-
-      let k = 0;
-      while (exam5.length < 5) {
-        const subMcqId = MCQ_IDS[(seedBase + k) % MCQ_IDS.length];
-        exam5.push(mcqToExam(genMcq(subMcqId, seedBase + 30 + k * 5), `${archId}-exg-${k}`));
-        k++;
+    // Collect unsealed Official MOE Guiding Model highlights (Models 1–11; 12–14 remain sealed!)
+    const unsealedHighlights: Array<{ modelNum: number; h: OfficialModelQuestionSummary }> = [];
+    for (const m of OFFICIAL_MODELS) {
+      if (m.isSealedMirror) continue;
+      for (const h of m.highlights) {
+        unsealedHighlights.push({ modelNum: m.modelNumber, h });
       }
     }
+
+    const matchingOfficial = unsealedHighlights.filter((x) => x.h.archetypeId === archId);
+    const otherOfficial = unsealedHighlights.filter((x) => x.h.archetypeId !== archId);
+
+    const officialQuestionsP = [...matchingOfficial, ...otherOfficial].map((x, idx) =>
+      officialModelWrittenQuestion(x.h, x.modelNum, `om-p-${idx}`),
+    );
+    const officialQuestionsE = [...matchingOfficial, ...otherOfficial].map((x, idx) =>
+      officialModelWrittenQuestion(x.h, x.modelNum, `om-e-${idx}`),
+    );
+
+    // Pick fresh Short Solve & MCQ archetypes dynamically
+    const primarySs: 'M10' | 'M11' | 'M12' | 'M14' = isShortSolveId(archId)
+      ? archId
+      : SHORT_SOLVE_IDS[baseSeed % SHORT_SOLVE_IDS.length];
+    const altSs1 = SHORT_SOLVE_IDS[(SHORT_SOLVE_IDS.indexOf(primarySs) + 1) % SHORT_SOLVE_IDS.length];
+    const altSs2 = SHORT_SOLVE_IDS[(SHORT_SOLVE_IDS.indexOf(primarySs) + 2) % SHORT_SOLVE_IDS.length];
+
+    const primaryMcq: ArchetypeId = MCQ_IDS.includes(archId)
+      ? archId
+      : MCQ_IDS[baseSeed % MCQ_IDS.length];
+    const altMcq1 = MCQ_IDS[(MCQ_IDS.indexOf(primaryMcq) + 1) % MCQ_IDS.length];
+    const altMcq2 = MCQ_IDS[(MCQ_IDS.indexOf(primaryMcq) + 3) % MCQ_IDS.length];
+    const altMcq3 = MCQ_IDS[(MCQ_IDS.indexOf(primaryMcq) + 5) % MCQ_IDS.length];
+
+    // === PAGE 2: 5 DYNAMIC PRACTICE QUESTIONS (5 distinct MOE ideas) ===
+    const pOfficial = pickDiverseQuestions(officialQuestionsP, 'math', 1)[0];
+    const practice5: WizardQuestion[] = [
+      // 1) Target archetype core item
+      MCQ_IDS.includes(archId)
+        ? mcqToWizardQuestion(genMcq(archId, baseSeed + 11), `${archId}-p1`)
+        : isShortSolveId(archId)
+          ? shortSolveToWizardQuestion(genShortSolve(archId, baseSeed + 11), `${archId}-p1`)
+          : firstMoveToWizardQuestion(archId, `${archId}-p1`),
+      // 2) Parametric Short Solve (multi-step native inputs)
+      shortSolveToWizardQuestion(
+        genShortSolve(isShortSolveId(archId) ? altSs1 : primarySs, baseSeed + 29),
+        `${archId}-p2`,
+      ),
+      // 3) Official MOE Model Written Solve (native input + KaTeX)
+      pOfficial,
+      // 4) First-Move Strategy check (or second parametric MCQ if #1 was First-Move)
+      !MCQ_IDS.includes(archId) && !isShortSolveId(archId)
+        ? mcqToWizardQuestion(genMcq(primaryMcq, baseSeed + 47), `${archId}-p4`)
+        : firstMoveToWizardQuestion(archId, `${archId}-p4`),
+      // 5) Fresh Parametric MCQ (fresh seed)
+      mcqToWizardQuestion(genMcq(altMcq1, baseSeed + 67), `${archId}-p5`),
+    ];
+
+    // === PAGE 3: 5 OFFICIAL MOE-FORMAT EXAM QUESTIONS (fresh seeds, mixed written + MCQ) ===
+    const usedOfficialIds = new Set(practice5.map((q) => q.baseId ?? q.id));
+    const eOfficial = pickDiverseQuestions(officialQuestionsE, 'math', 1, usedOfficialIds)[0];
+
+    const exam5: WizardQuestion[] = [
+      // Q1: Target archetype written / exam item (fresh seed)
+      isShortSolveId(archId)
+        ? shortSolveToWizardQuestion(genShortSolve(archId, baseSeed + 101), `${archId}-e1`)
+        : MCQ_IDS.includes(archId)
+          ? mcqToWizardQuestion(genMcq(archId, baseSeed + 101), `${archId}-e1`)
+          : eOfficial,
+      // Q2: Parametric Short Solve (native <input> steps, fresh seed)
+      shortSolveToWizardQuestion(genShortSolve(altSs2, baseSeed + 137), `${archId}-e2`),
+      // Q3: Official MOE Model Written Solve (or another Short Solve if Q1 was eOfficial)
+      !isShortSolveId(archId) && !MCQ_IDS.includes(archId)
+        ? shortSolveToWizardQuestion(genShortSolve(primarySs, baseSeed + 163), `${archId}-e3`)
+        : eOfficial,
+      // Q4: Fresh Parametric MCQ #1
+      mcqToWizardQuestion(genMcq(altMcq2, baseSeed + 199), `${archId}-e4`),
+      // Q5: Fresh Parametric MCQ #2
+      mcqToWizardQuestion(genMcq(altMcq3, baseSeed + 241), `${archId}-e5`),
+    ];
 
     return {
       subjectId: 'math',
@@ -186,10 +375,10 @@ export const GuidedMissionHost: React.FC = () => {
           englishTerms={meta.examEnglishTerms}
         />
       ),
-      practice2,
+      practice5,
       exam5,
     };
-  }, [params]);
+  }, [params, sessionSeed]);
 
   if (!params || !lesson) return null;
   return <GuidedMissionWizard params={params} lesson={lesson} />;
