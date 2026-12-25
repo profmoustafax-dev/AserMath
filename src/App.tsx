@@ -14,6 +14,7 @@ import {
   Target,
 } from 'lucide-react';
 import { parseDrop } from './aser/contract';
+import { GuidedMissionHost } from './aser/GuidedMissionHost';
 import { ARCHETYPES } from './data/archetypes';
 import { PREREQ_NODES } from './data/prereqs';
 import { OfflineAudioCard } from './components/common/OfflineAudioCard';
@@ -65,6 +66,13 @@ const IF_THEN_CUES = [
 const DAILY_PAPER_ROTATION: ArchetypeId[] = ['M15', 'M13', 'M16', 'M17', 'M14'];
 
 export default function App() {
+  if (parseDrop(window.location.search)) {
+    return <GuidedMissionHost />;
+  }
+  return <MathCockpitApp />;
+}
+
+function MathCockpitApp() {
   const [state, setState] = useState<AserState>(() => createInitialState());
   const [hydrated, setHydrated] = useState(false);
   const [tab, setTab] = useState<NavTab>('cockpit');
