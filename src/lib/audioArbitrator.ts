@@ -1,4 +1,5 @@
 import { apiUrl, assetUrl, SUBJECT_ID, STUDENT_ALIAS } from './apiConfig';
+import { iosAudioPlayer, unlockIosAudioSync } from './iosAudioPlayback';
 import { getOfflineClip, putOfflineClip } from './offlineAudioDb';
 
 export type AudioStatus = 'idle' | 'loading' | 'playing' | 'needs_tap' | 'fallback_text';
@@ -71,6 +72,7 @@ class AudioArbitrator {
     if (this.audioEl) {
       this.applyPlaybackRate(this.audioEl);
     }
+    iosAudioPlayer.setPlaybackRate(speed);
     this.speedListeners.forEach((cb) => cb(speed));
   }
 
@@ -113,28 +115,13 @@ class AudioArbitrator {
    * disposable silent element so it NEVER races with or pauses real playback.
    */
   public unlock(): void {
-    if (this.unlocked || typeof window === 'undefined') return;
-    try {
-      const probe = new Audio(SILENT_WAV_DATA_URI);
-      probe.muted = false;
-      probe.setAttribute('playsinline', 'true');
-      const p = probe.play();
-      if (p) {
-        p.then(() => {
-          probe.pause();
-          probe.src = '';
-          this.unlocked = true;
-        }).catch(() => {
-          // Will retry on next direct tap inside play()
-        });
-      }
-    } catch {
-      // Ignore
-    }
+    unlockIosAudioSync();
+    this.unlocked = true;
   }
 
   public stop(): void {
     this.playSeq++;
+    iosAudioPlayer.stop(true);
     if (this.currentAbort) {
       this.currentAbort.abort();
       this.currentAbort = null;
@@ -188,27 +175,10 @@ class AudioArbitrator {
       onStatus?.(s);
     };
 
-    // Prime the shared HTMLAudioElement synchronously inside the user tap gesture
-    // so iOS/Safari/Android Chrome allow playback even after an async fetch.
-    const el = this.ensureEl();
-    if (!this.unlocked) {
-      try {
-        el.muted = false;
-        el.src = SILENT_WAV_DATA_URI;
-        const p = el.play();
-        if (p) {
-          p.then(() => {
-            // ONLY pause if this element is still holding the silent unlock URI
-            if (el.src === SILENT_WAV_DATA_URI) {
-              el.pause();
-            }
-            this.unlocked = true;
-          }).catch(() => {});
-        }
-      } catch {
-        // Ignore
-      }
-    }
+    // MUST unlock Web Audio synchronously inside the user tap BEFORE any await!
+    unlockIosAudioSync();
+    this.unlocked = true;
+    const staticUrl = clipId ? assetUrl(`subjects/${SUBJECT_ID}/audio/${clipId}.m4a`) : null;
 
     const cacheKey = `${clipId ?? ''}|${mode}|${voiceVariant}|${speechText.trim()}`;
     const storageKey = clipId || cacheKey;
@@ -287,45 +257,22 @@ class AudioArbitrator {
       this.putCache(cacheKey, audioBlob);
       void putOfflineClip(storageKey, audioBlob);
 
-      if (this.currentObjectUrl) {
-        URL.revokeObjectURL(this.currentObjectUrl);
-        this.currentObjectUrl = null;
-      }
-      const objUrl = URL.createObjectURL(audioBlob);
-      this.currentObjectUrl = objUrl;
-
-      el.onended = null;
-      el.onerror = null;
-      el.src = objUrl;
-      el.load();
-      this.applyPlaybackRate(el);
-
-      // Rely strictly on native <audio> ended event — zero manual duration timers so 1.15x never clips the final word
-      el.onended = () => {
-        emit('idle');
-      };
-      el.onerror = () => {
+      const started = await iosAudioPlayer.play({
+        blob: audioBlob,
+        staticUrl,
+        playbackRate: this.playbackRate,
+        onPlay: () => {
+          if (this.playSeq === mySeq) emit('playing');
+        },
+        onEnded: () => {
+          if (this.playSeq === mySeq) emit('idle');
+        },
+        onError: () => {
+          if (this.playSeq === mySeq) emit('fallback_text');
+        },
+      });
+      if (!started && this.playSeq === mySeq) {
         emit('fallback_text');
-      };
-
-      try {
-        await el.play();
-        if (this.playSeq !== mySeq) {
-          el.pause();
-          return;
-        }
-        // Re-apply playbackRate right after play() for iOS/Safari reliability
-        this.applyPlaybackRate(el);
-        this.unlocked = true;
-        emit('playing');
-      } catch (err) {
-        if (this.playSeq !== mySeq) return;
-        if (err instanceof DOMException && err.name === 'NotAllowedError') {
-          this.pendingReplay = opts;
-          emit('needs_tap');
-        } else {
-          emit('fallback_text');
-        }
       }
     } catch {
       window.clearTimeout(timeoutId);

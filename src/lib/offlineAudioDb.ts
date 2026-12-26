@@ -62,7 +62,11 @@ export async function getOfflineClip(key: string): Promise<Blob | null> {
       const tx = db.transaction(STORE_NAME, 'readonly');
       const req = tx.objectStore(STORE_NAME).get(key);
       req.onsuccess = () => {
-        const rec = req.result as { blob?: Blob } | undefined;
+        const rec = req.result as { data?: ArrayBuffer; blob?: Blob; contentType?: string } | undefined;
+        if (rec?.data instanceof ArrayBuffer && rec.data.byteLength > 512) {
+          resolve(new Blob([rec.data], { type: rec.contentType || 'audio/mp4' }));
+          return;
+        }
         resolve(rec?.blob && rec.blob.size > 512 ? rec.blob : null);
       };
       req.onerror = () => resolve(null);
@@ -76,20 +80,30 @@ export async function putOfflineClip(key: string, blob: Blob): Promise<void> {
   if (!key || !blob || blob.size <= 512) return;
   try {
     await requestPersistentStorage();
+    let data: ArrayBuffer | null = null;
+    try {
+      data = await blob.arrayBuffer();
+    } catch {
+      data = null;
+    }
+    const contentType =
+      blob.type && blob.type !== 'application/octet-stream' ? blob.type : 'audio/mp4';
+    const normalizedBlob = data ? new Blob([data], { type: contentType }) : blob;
     const db = await openDb();
     await new Promise<void>((resolve, reject) => {
       const tx = db.transaction(STORE_NAME, 'readwrite');
       tx.objectStore(STORE_NAME).put({
         key,
-        blob,
-        contentType: blob.type || 'audio/mp4',
+        data,
+        blob: normalizedBlob,
+        contentType,
         savedAt: Date.now(),
       });
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error ?? new Error('IndexedDB put failed'));
     });
   } catch {
-    // Best-effort offline cache
+    // Ignore
   }
 }
 
