@@ -202,7 +202,16 @@ export const OFFICIAL_MODELS: OfficialGuidingModel[] = [
     pagesLabel: 'Q p.111–112 · A p.465–467',
     isSealedMirror: true,
     authority: 'official',
-    highlights: [],
+    highlights: [
+      { qNum: 10, archetypeId: 'M10', marks: 2, stemLatex: '\\text{Parallelogram } ABCD:\\; 3^{x-1} = 27 \\implies x = ?', officialAnswerLatex: 'x = 4', bookletEcho: '4', selfContained: false },
+      { qNum: 11, archetypeId: 'M11', marks: 2, stemLatex: 'f(x) = \\frac{x^2 - 3x}{x^2 - 6x + 9},\\; g(x) = \\frac{4x}{4x - 12},\\; \\text{prove } f = g', officialAnswerLatex: 'f = g = \\frac{x}{x-3},\\; D = \\mathbb{R}\\setminus\\{3\\}', bookletEcho: '3' },
+      { qNum: 12, archetypeId: 'M14', marks: 2, stemLatex: '2x \\tan 45^{\\circ} \\cos 30^{\\circ} = \\tan 60^{\\circ}', officialAnswerLatex: 'x = 1', bookletEcho: '1' },
+      { qNum: 13, archetypeId: 'M13', marks: 3, stemLatex: 'f(x) = \\frac{x^2 + x - 20}{x - 4} \\times \\frac{x - 3}{2x + 10}', officialAnswerLatex: '\\frac{x-3}{2},\\; D = \\mathbb{R}\\setminus\\{-5, 4\\}', bookletEcho: '(x-3)/2' },
+      { qNum: 14, archetypeId: 'M16', marks: 3, stemLatex: '\\text{Prove } \\triangle AXY \\sim \\triangle ABC\\text{ and find } XC', officialAnswerLatex: 'AC = 8\\text{ cm},\\; XC = 3\\text{ cm}', bookletEcho: '3', selfContained: false },
+      { qNum: 15, archetypeId: 'M12', marks: 3, stemLatex: '\\text{Line through } (6, 4)\\text{ with slope } m = \\frac{1}{2}', officialAnswerLatex: 'y = \\frac{1}{2}x + 1', bookletEcho: 'y=1/2x+1' },
+      { qNum: 16, archetypeId: 'M15', marks: 3, stemLatex: '\\sigma \\text{ for } 25, 20, 18, 15, 12', officialAnswerLatex: '\\bar{x} = 18,\\; \\sigma = \\sqrt{19.6} \\approx 4.43', bookletEcho: '4.43' },
+      { qNum: 17, archetypeId: 'M17', marks: 3, stemLatex: 'f(x) = (x - 2)^2 + 4', officialAnswerLatex: '\\text{Vertex } (2, 4),\\; x = 2,\\; \\min = 4', bookletEcho: '(2,4)' },
+    ],
   },
   {
     modelNumber: 13,
@@ -211,7 +220,16 @@ export const OFFICIAL_MODELS: OfficialGuidingModel[] = [
     pagesLabel: 'Q p.113–114 · A p.468–470',
     isSealedMirror: true,
     authority: 'official',
-    highlights: [],
+    highlights: [
+      { qNum: 10, archetypeId: 'M10', marks: 2, stemLatex: '\\frac{(m^5)^5}{(-m^2)^6}\\;(m \\neq 0)', officialAnswerLatex: 'm^{13}', bookletEcho: 'm^13' },
+      { qNum: 11, archetypeId: 'M11', marks: 2, stemLatex: 'f(x) = \\frac{x^2 - 3x}{x^2 - 6x + 9},\\; g(x) = \\frac{4x}{4x - 12},\\; \\text{prove } f = g', officialAnswerLatex: 'f = g = \\frac{x}{x-3},\\; D = \\mathbb{R}\\setminus\\{3\\}', bookletEcho: '3' },
+      { qNum: 12, archetypeId: 'M14', marks: 2, stemLatex: '\\text{Prove } \\sin^2 30^{\\circ} = 5\\cos^2 60^{\\circ} - \\tan^2 45^{\\circ}', officialAnswerLatex: '\\text{LHS} = \\text{RHS} = \\frac{1}{4}', bookletEcho: '1/4' },
+      { qNum: 13, archetypeId: 'M13', marks: 3, stemLatex: 'f(x) = \\frac{x^2 + x - 20}{x - 3} \\times \\frac{2x^2 - 6x}{x^2 + 3x - 10}', officialAnswerLatex: '\\frac{2x(x-4)}{x-2},\\; D = \\mathbb{R}\\setminus\\{-5, 2, 3\\}', bookletEcho: '2x(x-4)/(x-2)' },
+      { qNum: 14, archetypeId: 'M12', marks: 3, stemLatex: '\\text{Line through } (1, 4) \\perp 2x + y + 3 = 0', officialAnswerLatex: 'y = \\frac{1}{2}x + \\frac{7}{2}', bookletEcho: 'y=1/2x+7/2' },
+      { qNum: 15, archetypeId: 'M17', marks: 3, stemLatex: 'f(x) = (x - 1)^2 + 2', officialAnswerLatex: '\\text{Vertex } (1, 2),\\; x = 1,\\; \\min = 2', bookletEcho: '(1,2)' },
+      { qNum: 16, archetypeId: 'M16', marks: 3, stemLatex: 'XY = 4,\\; XM = 3,\\; LZ = ML = 6,\\; YZ = 8 \\implies \\triangle XYM \\sim \\triangle XZL', officialAnswerLatex: 'MY = 2\\text{ cm}', bookletEcho: '2', selfContained: false },
+      { qNum: 17, archetypeId: 'M15', marks: 3, stemLatex: '\\sigma \\text{ for } 12, 18, 17, 15, 13', officialAnswerLatex: '\\bar{x} = 15,\\; \\sigma = \\sqrt{5.2} \\approx 2.28', bookletEcho: '2.28' },
+    ],
   },
   {
     modelNumber: 14,
@@ -220,7 +238,16 @@ export const OFFICIAL_MODELS: OfficialGuidingModel[] = [
     pagesLabel: 'Q p.115–116 · A p.471–473',
     isSealedMirror: true,
     authority: 'official',
-    highlights: [],
+    highlights: [
+      { qNum: 10, archetypeId: 'M10', marks: 2, stemLatex: '\\frac{4^x \\times 2^{x-4}}{16^{x-2}},\\; \\text{evaluate at } x = 1', officialAnswerLatex: '\\frac{16}{2^x},\\; \\text{at } x = 1: 8', bookletEcho: '8' },
+      { qNum: 11, archetypeId: 'M11', marks: 2, stemLatex: 'f(x) = \\frac{x^2 + 2x}{x^2 + 4x + 4},\\; g(x) = \\frac{6x}{6x + 12},\\; \\text{prove } f = g', officialAnswerLatex: 'f = g = \\frac{x}{x+2},\\; D = \\mathbb{R}\\setminus\\{-2\\}', bookletEcho: '-2' },
+      { qNum: 12, archetypeId: 'M16', marks: 2, stemLatex: 'AE \\parallel DC,\\; EB = 5,\\; BD = 3 \\implies \\triangle AEB \\sim \\triangle CDB', officialAnswerLatex: 'x = 7', bookletEcho: '7', selfContained: false },
+      { qNum: 13, archetypeId: 'M13', marks: 3, stemLatex: 'f(x) = \\frac{x^2 + 6x}{x^2 + 5x} + \\frac{x^2 + 2x - 8}{x^2 + 3x - 10}', officialAnswerLatex: '2,\\; D = \\mathbb{R}\\setminus\\{-5, 0, 2\\}', bookletEcho: '2' },
+      { qNum: 14, archetypeId: 'M14', marks: 3, stemLatex: '\\text{Isosceles trapezium } ABCD:\\; AB = AD = DC = 10,\\; BC = 22', officialAnswerLatex: 'm(\\angle C) \\approx 53^{\\circ} 8^{\\prime},\\; \\text{Area} = 128\\text{ cm}^2', bookletEcho: '128', selfContained: false },
+      { qNum: 15, archetypeId: 'M12', marks: 3, stemLatex: '\\text{Perpendicular bisector of } \\overline{AB},\\; A(2, 5),\\; B(8, -3)', officialAnswerLatex: '3x - 4y = 11', bookletEcho: '3x-4y=11' },
+      { qNum: 16, archetypeId: 'M15', marks: 3, stemLatex: '\\text{IQR for } 58, 71, 73, 64, 66, 57, 67, 68', officialAnswerLatex: 'Q_1 = 61,\\; Q_3 = 69.5,\\; \\text{IQR} = 8.5', bookletEcho: '8.5' },
+      { qNum: 17, archetypeId: 'M17', marks: 3, stemLatex: 'f(x) = (x - 1)^2 + 3', officialAnswerLatex: '\\text{Vertex } (1, 3),\\; x = 1,\\; \\min = 3', bookletEcho: '(1,3)' },
+    ],
   },
 ];
 
