@@ -434,7 +434,7 @@ export const M17QuadraticWidget: React.FC<M17QuadraticWidgetProps> = ({
               <span className="text-slate-400 font-mono-num">(</span>
               <input
                 type="text"
-                inputMode="numeric"
+                inputMode="text"
                 placeholder="h"
                 value={sub.vertexXRaw}
                 onChange={(e) => setSub((p) => ({ ...p, vertexXRaw: e.target.value }))}
@@ -443,7 +443,7 @@ export const M17QuadraticWidget: React.FC<M17QuadraticWidgetProps> = ({
               <span className="text-slate-400 font-mono-num">,</span>
               <input
                 type="text"
-                inputMode="numeric"
+                inputMode="text"
                 placeholder="k"
                 value={sub.vertexYRaw}
                 onChange={(e) => setSub((p) => ({ ...p, vertexYRaw: e.target.value }))}
@@ -460,7 +460,7 @@ export const M17QuadraticWidget: React.FC<M17QuadraticWidgetProps> = ({
               <span className="font-mono-num text-sm text-slate-300">x =</span>
               <input
                 type="text"
-                inputMode="numeric"
+                inputMode="text"
                 placeholder="h"
                 value={sub.axisXRaw}
                 onChange={(e) => setSub((p) => ({ ...p, axisXRaw: e.target.value }))}
@@ -502,7 +502,7 @@ export const M17QuadraticWidget: React.FC<M17QuadraticWidgetProps> = ({
               <span className="text-xs text-slate-400">Extreme y-value =</span>
               <input
                 type="text"
-                inputMode="numeric"
+                inputMode="text"
                 placeholder="k"
                 value={sub.extremeValRaw}
                 onChange={(e) => setSub((p) => ({ ...p, extremeValRaw: e.target.value }))}

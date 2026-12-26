@@ -483,29 +483,45 @@ export const WHITEBOARD_ENTRIES: Record<WhiteboardTargetId, WhiteboardEntry> = {
     height: 294,
     render: () => (
       <g>
+        {/* Exact Negative Homothety (-2/3) around exact intersection E = (126, 95):
+            A = (42, 32), B = (42, 116) -> AB = 84 px (6 cm × 14), strictly vertical (dx = 0)
+            D = (182, 81), C = (182, 137) -> DC = 56 px (4 cm × 14), strictly vertical (dx = 0, 0.00° parallel!)
+            AE = hypot(84, 63) = 105 px (7.5 × 14), EC = hypot(56, 42) = 70 px (5 × 14) -> exact 3:2 ratio! */}
         <Box x={12} y={8} w={196} h={146} stroke={C.border} fill={C.panel} />
-        <line x1={38} y1={28} x2={52} y2={132} stroke={C.cyan} strokeWidth={2.6} />
-        <line x1={182} y1={42} x2={172} y2={116} stroke={C.cyan} strokeWidth={2.6} />
-        <line x1={38} y1={28} x2={172} y2={116} stroke={C.text} strokeWidth={1.8} />
-        <line x1={52} y1={132} x2={182} y2={42} stroke={C.text} strokeWidth={1.8} />
+        <line x1={42} y1={32} x2={42} y2={116} stroke={C.cyan} strokeWidth={2.6} />
+        <line x1={182} y1={81} x2={182} y2={137} stroke={C.cyan} strokeWidth={2.6} />
+        <line x1={42} y1={32} x2={182} y2={137} stroke={C.text} strokeWidth={1.8} />
+        <line x1={42} y1={116} x2={182} y2={81} stroke={C.text} strokeWidth={1.8} />
 
-        <polygon points="44,78 40,86 48,86" fill={C.cyan} />
-        <polygon points="177,76 173,84 181,84" fill={C.cyan} />
+        {/* Aligned Parallel Chevrons at midpoints of AB (42, 74) & DC (182, 109) */}
+        <polyline points="38,77 42,70 46,77" fill="none" stroke={C.cyan} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+        <polyline points="178,112 182,105 186,112" fill="none" stroke={C.cyan} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
 
-        <circle cx={47} cy={38} r={7} fill={C.amberFill} stroke={C.amber} strokeWidth={1.6} />
-        <circle cx={162} cy={106} r={7} fill={C.amberFill} stroke={C.amber} strokeWidth={1.6} />
-        <circle cx={106} cy={78} r={7} fill={C.emeraldFill} stroke={C.emerald} strokeWidth={1.6} />
-        <circle cx={128} cy={78} r={7} fill={C.emeraldFill} stroke={C.emerald} strokeWidth={1.6} />
+        {/* Exact SVG Angle Arcs: Alternate Z-Angles ∠BAE = ∠DCE (Amber, 53.13°) */}
+        <path d="M 42 50 A 18 18 0 0 0 56.4 42.8" fill="none" stroke={C.amber} strokeWidth={2.1} />
+        <path d="M 182 119 A 18 18 0 0 0 167.6 126.2" fill="none" stroke={C.amber} strokeWidth={2.1} />
 
-        <text x={24} y={26} fill={C.text} fontSize={13.5} fontWeight={700} fontFamily={F_SANS}>A</text>
-        <text x={36} y={145} fill={C.text} fontSize={13.5} fontWeight={700} fontFamily={F_SANS}>B</text>
-        <text x={115} y={64} fill={C.emerald} fontSize={13} fontWeight={700} fontFamily={F_SANS}>E</text>
-        <text x={186} y={38} fill={C.text} fontSize={13.5} fontWeight={700} fontFamily={F_SANS}>D</text>
-        <text x={178} y={132} fill={C.text} fontSize={13.5} fontWeight={700} fontFamily={F_SANS}>C</text>
+        {/* Exact SVG Angle Arcs: Vertically Opposite X-Angles ∠AEB = ∠CED (Emerald, 50.91°) */}
+        <path d="M 111.6 84.2 A 18 18 0 0 0 108.5 99.4" fill="none" stroke={C.emerald} strokeWidth={2.1} />
+        <path d="M 140.4 105.8 A 18 18 0 0 0 143.5 90.6" fill="none" stroke={C.emerald} strokeWidth={2.1} />
 
-        <text x={20} y={86} fill={C.cyan} fontSize={11.5} fontWeight={700} fontFamily={F_MONO}>6</text>
-        <text x={186} y={84} fill={C.cyan} fontSize={11.5} fontWeight={700} fontFamily={F_MONO}>4</text>
-        <text x={78} y={48} fill={C.muted} fontSize={11.5} fontFamily={F_MONO}>7.5</text>
+        {/* Exact Vertex Dots */}
+        <circle cx={42} cy={32} r={2.8} fill={C.text} />
+        <circle cx={42} cy={116} r={2.8} fill={C.text} />
+        <circle cx={126} cy={95} r={3.2} fill={C.emerald} />
+        <circle cx={182} cy={81} r={2.8} fill={C.text} />
+        <circle cx={182} cy={137} r={2.8} fill={C.text} />
+
+        {/* Clean Non-Overlapping Vertex & Length Labels */}
+        <text x={32} y={28} fill={C.text} fontSize={13} fontWeight={700} fontFamily={F_SANS}>A</text>
+        <text x={32} y={132} fill={C.text} fontSize={13} fontWeight={700} fontFamily={F_SANS}>B</text>
+        <text x={126} y={76} textAnchor="middle" fill={C.emerald} fontSize={13} fontWeight={700} fontFamily={F_SANS}>E</text>
+        <text x={190} y={78} fill={C.text} fontSize={13} fontWeight={700} fontFamily={F_SANS}>D</text>
+        <text x={190} y={145} fill={C.text} fontSize={13} fontWeight={700} fontFamily={F_SANS}>C</text>
+
+        <text x={24} y={78} fill={C.cyan} fontSize={11.5} fontWeight={700} fontFamily={F_MONO}>6</text>
+        <text x={193} y={113} fill={C.cyan} fontSize={11.5} fontWeight={700} fontFamily={F_MONO}>4</text>
+        <text x={92} y={55} fill={C.muted} fontSize={11.5} fontWeight={600} fontFamily={F_MONO}>7.5</text>
 
         <Box x={216} y={8} w={130} h={68} stroke={C.amber} fill={C.amberFill} />
         <text x={224} y={26} fill={C.amber} fontSize={12} fontWeight={700} fontFamily={F_SANS}>1. Alternate (Z):</text>
@@ -551,20 +567,30 @@ export const WHITEBOARD_ENTRIES: Record<WhiteboardTargetId, WhiteboardEntry> = {
     height: 274,
     render: () => (
       <g>
+        {/* Exact Coordinate Transform for f(x) = (x+3)^2 - 1 on [-6, 0]:
+            Origin O = (138, 140), sx = 18 px/unit, sy = 12 px/unit
+            Points: (-6,8)=(30,44), (-5,3)=(48,104), (-4,0)=(66,140), Vertex(-3,-1)=(84,152),
+                    (-2,0)=(102,140), (-1,3)=(120,104), (0,8)=(138,44)
+            Exact Quadratic Bézier: M 30 44 Q 84 260 138 44 passes through ALL 7 points to 0.00px! */}
         <Box x={12} y={8} w={172} h={182} stroke={C.border} fill={C.panel} />
-        <line x1={24} y1={142} x2={172} y2={142} stroke="#64748B" strokeWidth={1.3} />
-        <line x1={132} y1={20} x2={132} y2={178} stroke="#64748B" strokeWidth={1.3} />
-        <text x={165} y={136} fill={C.muted} fontSize={11} fontFamily={F_MONO}>x</text>
-        <text x={138} y={28} fill={C.muted} fontSize={11} fontFamily={F_MONO}>y</text>
+        <line x1={22} y1={140} x2={174} y2={140} stroke="#64748B" strokeWidth={1.3} />
+        <line x1={138} y1={20} x2={138} y2={178} stroke="#64748B" strokeWidth={1.3} />
+        <text x={167} y={134} fill={C.muted} fontSize={11} fontFamily={F_MONO}>x</text>
+        <text x={144} y={28} fill={C.muted} fontSize={11} fontFamily={F_MONO}>y</text>
 
-        <line x1={80} y1={22} x2={80} y2={174} stroke={C.cyan} strokeWidth={1.8} strokeDasharray="4 3" />
-        <text x={80} y={20} textAnchor="middle" fill={C.cyan} fontSize={11.5} fontWeight={700} fontFamily={F_MONO}>
+        <line x1={84} y1={24} x2={84} y2={170} stroke={C.cyan} strokeWidth={1.8} strokeDasharray="4 3" />
+        <text x={84} y={20} textAnchor="middle" fill={C.cyan} fontSize={11.5} fontWeight={700} fontFamily={F_MONO}>
           Axis: x = −3
         </text>
 
-        <path d="M 38 40 Q 80 264 122 40" fill="none" stroke={C.emerald} strokeWidth={2.6} />
-        <circle cx={80} cy={154} r={5.5} fill={C.emerald} stroke="#0B1220" strokeWidth={2} />
-        <text x={80} y={176} textAnchor="middle" fill={C.emerald} fontSize={12} fontWeight={700} fontFamily={F_MONO}>
+        <path d="M 30 44 Q 84 260 138 44" fill="none" stroke={C.emerald} strokeWidth={2.5} strokeLinecap="round" />
+        {/* Exact x-intercepts (-4, 0) & (-2, 0) and y-intercept (0, 8) */}
+        <circle cx={66} cy={140} r={3} fill={C.cyan} />
+        <circle cx={102} cy={140} r={3} fill={C.cyan} />
+        <circle cx={138} cy={44} r={3} fill={C.cyan} />
+        {/* Exact Vertex (-3, -1) at (84, 152) */}
+        <circle cx={84} cy={152} r={5.2} fill={C.emerald} stroke="#0B1220" strokeWidth={2} />
+        <text x={84} y={176} textAnchor="middle" fill={C.emerald} fontSize={11.5} fontWeight={700} fontFamily={F_MONO}>
           Vertex (−3, −1)
         </text>
 
@@ -724,16 +750,20 @@ export const WHITEBOARD_ENTRIES: Record<WhiteboardTargetId, WhiteboardEntry> = {
     height: 288,
     render: () => (
       <g>
+        {/* Exact 30°-60°-90° Right Triangle:
+            A = (84.0, 150.0), C = (148.66, 150.0), B = (148.66, 38.0)
+            Adj = 64.66 px, Opp = 112.0 px -> atan2(112.0, 64.66) = 60.00° EXACT! */}
         <Box x={12} y={8} w={196} h={168} stroke={C.border} fill={C.panel} />
-        <polygon points="32,146 186,146 186,38" fill="rgba(56,189,248,0.08)" stroke={C.text} strokeWidth={2} />
-        <polyline points="172,146 172,132 186,132" fill="none" stroke={C.emerald} strokeWidth={2} />
-        <path d="M 60 146 A 28 28 0 0 0 54 130" fill="none" stroke={C.cyan} strokeWidth={2.2} />
-        <text x={66} y={138} fill={C.cyan} fontSize={13} fontWeight={700} fontFamily={F_MONO}>60°</text>
+        <polygon points="84,150 148.7,150 148.7,38" fill="rgba(56,189,248,0.08)" stroke={C.text} strokeWidth={2} strokeLinejoin="round" />
+        <polyline points="135.7,150 135.7,137 148.7,137" fill="none" stroke={C.emerald} strokeWidth={2} />
+        {/* Exact 60° arc at A(84,150) radius 22: from (106,150) to (84+22*0.5, 150-22*0.866) = (95, 130.9) */}
+        <path d="M 106 150 A 22 22 0 0 0 95 130.9" fill="none" stroke={C.cyan} strokeWidth={2.2} />
+        <text x={115} y={142} fill={C.cyan} fontSize={11.5} fontWeight={700} fontFamily={F_MONO}>60°</text>
 
-        <text x={136} y={96} fill={C.amber} fontSize={11} fontWeight={700} fontFamily={F_SANS}>Opposite</text>
-        <text x={142} y={110} fill={C.text} fontSize={11.5} fontWeight={700} fontFamily={F_MONO}>20√3</text>
-        <text x={72} y={76} fill={C.red} fontSize={11.5} fontWeight={700} fontFamily={F_SANS}>Hypotenuse = x</text>
-        <text x={110} y={164} textAnchor="middle" fill={C.muted} fontSize={11.5} fontFamily={F_SANS}>Adjacent</text>
+        <text x={178} y={90} textAnchor="middle" fill={C.amber} fontSize={10.5} fontWeight={700} fontFamily={F_SANS}>Opposite</text>
+        <text x={178} y={104} textAnchor="middle" fill={C.text} fontSize={11.5} fontWeight={700} fontFamily={F_MONO}>20√3</text>
+        <text x={54} y={76} textAnchor="middle" fill={C.red} fontSize={11} fontWeight={700} fontFamily={F_SANS}>Hyp = x</text>
+        <text x={116} y={167} textAnchor="middle" fill={C.muted} fontSize={11} fontFamily={F_SANS}>Adjacent</text>
 
         {/* SOH CAH TOA Reference with true stacked fractions */}
         <Box x={216} y={8} w={130} h={168} stroke={C.cyan} fill={C.cyanFill} />
@@ -966,15 +996,18 @@ export const WHITEBOARD_ENTRIES: Record<WhiteboardTargetId, WhiteboardEntry> = {
     height: 248,
     render: () => (
       <g>
+        {/* Exact 6-8-10 (54, 72, 90 px) & 3-4-5 (27, 36, 45 px) Similar Right Triangles: exact k = 2.000! */}
         <Box x={14} y={10} w={152} h={92} stroke={C.cyan} fill={C.panel} />
-        <polygon points="36,84 114,84 52,32" fill={C.cyanFill} stroke={C.cyan} strokeWidth={2} />
-        <text x={98} y={48} fill={C.text} fontSize={12} fontWeight={700} fontFamily={F_MONO}>Side = 6</text>
-        <text x={98} y={66} fill={C.cyan} fontSize={12} fontWeight={700} fontFamily={F_SANS}>Big △</text>
+        <polygon points="28,86 100,86 28,32" fill={C.cyanFill} stroke={C.cyan} strokeWidth={2} strokeLinejoin="round" />
+        <polyline points="28,77 37,77 37,86" fill="none" stroke={C.cyan} strokeWidth={1.4} />
+        <text x={108} y={44} fill={C.text} fontSize={11.5} fontWeight={700} fontFamily={F_MONO}>Side = 6</text>
+        <text x={108} y={62} fill={C.cyan} fontSize={11.5} fontWeight={700} fontFamily={F_SANS}>Big △</text>
 
         <Box x={192} y={10} w={152} h={92} stroke={C.emerald} fill={C.panel} />
-        <polygon points="220,84 268,84 230,52" fill={C.emeraldFill} stroke={C.emerald} strokeWidth={2} />
-        <text x={286} y={54} fill={C.text} fontSize={12} fontWeight={700} fontFamily={F_MONO}>3, 4, 5</text>
-        <text x={286} y={72} fill={C.emerald} fontSize={12} fontWeight={700} fontFamily={F_SANS}>P = 12</text>
+        <polygon points="212,86 248,86 212,59" fill={C.emeraldFill} stroke={C.emerald} strokeWidth={2} strokeLinejoin="round" />
+        <polyline points="212,80 218,80 218,86" fill="none" stroke={C.emerald} strokeWidth={1.3} />
+        <text x={274} y={52} fill={C.text} fontSize={12} fontWeight={700} fontFamily={F_MONO}>3, 4, 5</text>
+        <text x={274} y={70} fill={C.emerald} fontSize={12} fontWeight={700} fontFamily={F_SANS}>P = 12</text>
 
         <text x={179} y={62} textAnchor="middle" fill={C.amber} fontSize={20} fontWeight={700} fontFamily={F_MONO}>∼</text>
 
@@ -1664,21 +1697,29 @@ export const WHITEBOARD_ENTRIES: Record<WhiteboardTargetId, WhiteboardEntry> = {
     height: 226,
     render: () => (
       <g>
+        {/* Exact Parallel Lines (y = 52 & y = 122, horizontal) + Transversal (132, 52)->(52, 122) */}
         <Box x={14} y={10} w={160} h={138} stroke={C.cyan} fill={C.panel} />
         <text x={94} y={28} textAnchor="middle" fill={C.cyan} fontSize={12} fontWeight={700} fontFamily={F_SANS}>Z-Shape (Alternate)</text>
-        <line x1={32} y1={52} x2={148} y2={52} stroke={C.cyan} strokeWidth={2.5} />
-        <line x1={32} y1={122} x2={148} y2={122} stroke={C.cyan} strokeWidth={2.5} />
+        <line x1={32} y1={52} x2={152} y2={52} stroke={C.cyan} strokeWidth={2.5} />
+        <line x1={32} y1={122} x2={152} y2={122} stroke={C.cyan} strokeWidth={2.5} />
+        {/* Parallel Chevron Ticks aligned horizontally */}
+        <polyline points="54,48 61,52 54,56" fill="none" stroke={C.cyan} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
+        <polyline points="124,118 131,122 124,126" fill="none" stroke={C.cyan} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
         <line x1={132} y1={52} x2={52} y2={122} stroke={C.amber} strokeWidth={2.2} />
-        <circle cx={112} cy={62} r={8} fill={C.amberFill} stroke={C.amber} strokeWidth={1.8} />
-        <circle cx={72} cy={112} r={8} fill={C.amberFill} stroke={C.amber} strokeWidth={1.8} />
+        {/* Exact Z-Angle Arcs at (132,52) & (52,122), r = 20, interior angle 41.19° */}
+        <path d="M 112 52 A 20 20 0 0 0 116.9 65.2" fill="none" stroke={C.amber} strokeWidth={2.2} />
+        <path d="M 72 122 A 20 20 0 0 0 67.1 108.8" fill="none" stroke={C.amber} strokeWidth={2.2} />
         <text x={94} y={142} textAnchor="middle" fill={C.text} fontSize={11.5} fontFamily={F_SANS}>Equal when lines ∥</text>
 
+        {/* Exact Vertical Opposite X-Angles intersecting at (264, 87) */}
         <Box x={184} y={10} w={160} h={138} stroke={C.emerald} fill={C.panel} />
         <text x={264} y={28} textAnchor="middle" fill={C.emerald} fontSize={12} fontWeight={700} fontFamily={F_SANS}>X-Shape (Vertical)</text>
         <line x1={212} y1={48} x2={316} y2={126} stroke={C.text} strokeWidth={2.2} />
         <line x1={316} y1={48} x2={212} y2={126} stroke={C.text} strokeWidth={2.2} />
-        <circle cx={246} cy={87} r={8} fill={C.emeraldFill} stroke={C.emerald} strokeWidth={1.8} />
-        <circle cx={282} cy={87} r={8} fill={C.emeraldFill} stroke={C.emerald} strokeWidth={1.8} />
+        {/* Exact X-Angle Arcs centered at (264, 87), r = 20, slopes ±3/4 (cos=0.8, sin=0.6) */}
+        <path d="M 248 75 A 20 20 0 0 0 248 99" fill="none" stroke={C.emerald} strokeWidth={2.2} />
+        <path d="M 280 75 A 20 20 0 0 1 280 99" fill="none" stroke={C.emerald} strokeWidth={2.2} />
+        <circle cx={264} cy={87} r={2.8} fill={C.emerald} />
         <text x={264} y={142} textAnchor="middle" fill={C.text} fontSize={11.5} fontFamily={F_SANS}>Always equal at X!</text>
 
         <Box x={14} y={158} w={330} h={56} stroke={C.emerald} fill={C.emeraldFill} />

@@ -3,6 +3,7 @@ import { Check } from 'lucide-react';
 import type { McqSpec, ShortSolveSpec } from '../../engine/math/genM01toM12';
 import type { FadeLevel } from '../../engine/math/types';
 import { InlineMathText, KatexMath } from '../common/KatexMath';
+import { RightTriangleSvg } from './RightTriangleSvg';
 
 interface McqWidgetProps {
   spec: McqSpec;
@@ -155,38 +156,7 @@ export const ShortSolveWidget: React.FC<ShortSolveWidgetProps> = ({
         <KatexMath latex={spec.promptLatex} block />
 
         {/* Right Triangle Interactive SVG for M14 */}
-        {spec.rightTriangle && (
-          <svg
-            viewBox="0 0 320 175"
-            className="w-full max-h-[175px] rounded-lg bg-[#0B1221] border border-slate-700/80"
-            role="img"
-            aria-label="Right triangle diagram"
-          >
-            <polygon
-              points="55,142 265,142 55,34"
-              fill="rgba(56, 189, 248, 0.08)"
-              stroke="#38BDF8"
-              strokeWidth="2.2"
-            />
-            {/* Right angle marker */}
-            <polyline points="55,126 71,126 71,142" fill="none" stroke="#94A3B8" strokeWidth="1.6" />
-            {/* Angle arc */}
-            <path d="M 225 142 A 40 40 0 0 1 232 124" fill="none" stroke="#F59E0B" strokeWidth="2" />
-            <text x="210" y="133" fill="#F59E0B" fontSize="12" fontWeight="700" className="font-mono-num">
-              {spec.rightTriangle.angleDeg}°
-            </text>
-            {/* Labels */}
-            <text x="40" y="92" fill="#7DD3FC" fontSize="11.5" fontWeight="600" textAnchor="end" className="font-mono-num">
-              {spec.rightTriangle.knownSideRole === 'opp' ? spec.rightTriangle.knownSideLabel : ''}
-            </text>
-            <text x="175" y="76" fill="#E2E8F0" fontSize="12" fontWeight="600" className="font-mono-num">
-              {spec.rightTriangle.unknownSideRole === 'hyp' ? 'x cm' : spec.rightTriangle.exactLatex.replace(/\\text\{[^}]+\}/g, ' cm')}
-            </text>
-            <text x="160" y="160" fill="#94A3B8" fontSize="11.5" fontWeight="600" textAnchor="middle" className="font-mono-num">
-              {spec.rightTriangle.unknownSideRole === 'adj' ? 'EF = ?' : ''}
-            </text>
-          </svg>
-        )}
+        {spec.rightTriangle && <RightTriangleSvg diagram={spec.rightTriangle} />}
       </div>
 
       {/* Step Inputs */}
@@ -203,7 +173,7 @@ export const ShortSolveWidget: React.FC<ShortSolveWidgetProps> = ({
               <input
                 id={st.id}
                 type="text"
-                inputMode="decimal"
+                inputMode="text"
                 placeholder={st.placeholder}
                 value={inputs[st.id] ?? ''}
                 onChange={(e) => setInputs((prev) => ({ ...prev, [st.id]: e.target.value }))}

@@ -10,6 +10,7 @@ import {
 } from '../engine/math/genM01toM12';
 import { approxEq, parseNumericInput } from '../engine/math/prng';
 import { ArchetypeWhiteboard } from '../components/whiteboard/ArchetypeWhiteboard';
+import { RightTriangleSvg } from '../components/widgets/RightTriangleSvg';
 import { AudioBriefingBar } from '../components/common/AudioBriefingBar';
 import { ArabicCoachText, InlineMathText, KatexMath } from '../components/common/KatexMath';
 import { parseDrop } from './contract';
@@ -34,16 +35,82 @@ function normalizeMathSymbolic(raw: string): string {
   return raw
     .toLowerCase()
     .replace(/−/g, '-')
+    .replace(/√\s*(\d+)/g, 'sqrt($1)')
     .replace(/\\text\{[^}]*\}/g, '')
-    .replace(/\\mathbb\{r\}\\setminus/g, '')
+    .replace(/\\mathbb\{r\}\s*\\setminus/g, '')
+    .replace(/^r\s*[-\\]\s*/i, '')
     .replace(/\\left|\\right|\\;|\\,|\\quad/g, '')
     .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '$1/$2')
     .replace(/\\sqrt\{([^}]+)\}/g, 'sqrt($1)')
     .replace(/\s+/g, '')
-    .replace(/^(x|a|y|m|θ|theta|ec|bc|ef|k|h)=/i, '')
+    .replace(/^(x|a|y|m|θ|theta|ec|bc|ef|k|h)=/i, (m, v) => (raw.includes('y') && raw.includes('x') ? m : ''))
     .replace(/^\{|\}$/g, '')
     .replace(/(cm|°|\^\{\\circ\})$/i, '')
     .trim();
+}
+
+function evalLinearExpr(expr: string, x: number, y: number): number | null {
+  const s = expr.replace(/\s+/g, '').replace(/−/g, '-').toLowerCase();
+  if (!/^[0-9xy+\-./()]+$/.test(s)) return null;
+  let total = 0;
+  let idx = 0;
+  while (idx < s.length) {
+    let sign = 1;
+    if (s[idx] === '+') idx++;
+    else if (s[idx] === '-') { sign = -1; idx++; }
+    const start = idx;
+    while (idx < s.length && s[idx] !== '+' && s[idx] !== '-') idx++;
+    const term = s.slice(start, idx);
+    if (!term) return null;
+    const hasX = term.includes('x');
+    const hasY = term.includes('y');
+    if (hasX && hasY) return null;
+    const numStr = term.replace(/[xy]/g, '');
+    const coeff = numStr === '' ? 1 : parseNumericInput(numStr);
+    if (coeff === null) return null;
+    total += sign * coeff * (hasX ? x : hasY ? y : 1);
+  }
+  return total;
+}
+
+function areEquivalentLineEquations(eqA: string, eqB: string): boolean {
+  const clean = (s: string) =>
+    s
+      .toLowerCase()
+      .replace(/−/g, '-')
+      .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '$1/$2')
+      .replace(/\s+/g, '');
+  const aParts = clean(eqA).split('=');
+  const bParts = clean(eqB).split('=');
+  if (aParts.length !== 2 || bParts.length !== 2) return false;
+  // Evaluate f(x,y) = LHS - RHS for both equations at (0,0), (1,0), (0,1)
+  const getABC = (lhs: string, rhs: string): [number, number, number] | null => {
+    const f00 = (evalLinearExpr(lhs, 0, 0) ?? NaN) - (evalLinearExpr(rhs, 0, 0) ?? NaN);
+    const f10 = (evalLinearExpr(lhs, 1, 0) ?? NaN) - (evalLinearExpr(rhs, 1, 0) ?? NaN);
+    const f01 = (evalLinearExpr(lhs, 0, 1) ?? NaN) - (evalLinearExpr(rhs, 0, 1) ?? NaN);
+    if (!Number.isFinite(f00) || !Number.isFinite(f10) || !Number.isFinite(f01)) return null;
+    return [f10 - f00, f01 - f00, f00]; // A*x + B*y + C = 0
+  };
+  const abc1 = getABC(aParts[0], aParts[1]);
+  const abc2 = getABC(bParts[0], bParts[1]);
+  if (!abc1 || !abc2) return false;
+  const [a1, b1, c1] = abc1;
+  const [a2, b2, c2] = abc2;
+  if ((Math.abs(a1) < 1e-9 && Math.abs(b1) < 1e-9) || (Math.abs(a2) < 1e-9 && Math.abs(b2) < 1e-9)) return false;
+  return (
+    Math.abs(a1 * b2 - a2 * b1) < 1e-6 &&
+    Math.abs(a1 * c2 - a2 * c1) < 1e-6 &&
+    Math.abs(b1 * c2 - b2 * c1) < 1e-6
+  );
+}
+
+function parseRadicalNumeric(s: string): number | null {
+  const m = s.match(/^(-?\d*\.?\d*)\*?sqrt\((\d+(?:\.\d+)?)\)$/);
+  if (!m) return parseNumericInput(s);
+  const coeff = m[1] === '' ? 1 : m[1] === '-' ? -1 : Number(m[1]);
+  const rad = Number(m[2]);
+  if (!Number.isFinite(coeff) || !Number.isFinite(rad) || rad < 0) return null;
+  return coeff * Math.sqrt(rad);
 }
 
 function matchOfficialMathAnswer(rawInput: string, h: OfficialModelQuestionSummary): boolean {
@@ -56,23 +123,44 @@ function matchOfficialMathAnswer(rawInput: string, h: OfficialModelQuestionSumma
 
   if (normInput === normEcho || normInput === normLatex) return true;
 
-  // Numeric equivalence (handles fractions like -1/2 == -0.5 and decimals within 0.05)
-  const numIn = parseNumericInput(normInput);
-  const numEcho = parseNumericInput(normEcho);
-  if (numIn !== null && numEcho !== null && approxEq(numIn, numEcho, 0.05)) {
-    return true;
+  // Equivalent linear equations: e.g. "y = -1/2x + 7" == "x + 2y = 14"
+  if (h.archetypeId === 'M12') {
+    const rhsA = trimmed.includes('=') ? trimmed : `y=${trimmed}`;
+    const rhsB = h.bookletEcho.includes('=') ? h.bookletEcho : `y=${h.bookletEcho}`;
+    if (areEquivalentLineEquations(rhsA, rhsB)) return true;
   }
 
-  // Handle sets/tuples like "-6, 2" == "2, -6"
+  // Numeric equivalence with relative tolerance (prevents 0 from passing for 1/343!)
+  const numIn = parseRadicalNumeric(normInput);
+  const numEcho = parseRadicalNumeric(normEcho);
+  if (numIn !== null && numEcho !== null) {
+    const eps = Math.max(1e-4, Math.abs(numEcho) * 0.025);
+    if (approxEq(numIn, numEcho, eps)) return true;
+  }
+
+  // Ordered pairs (x, y) MUST preserve order — NEVER sort!
+  if (normEcho.startsWith('(') && normEcho.endsWith(')')) {
+    const inTuple = normInput.replace(/^[(]|[)]$/g, '').split(',').map((s) => parseNumericInput(s.trim()));
+    const exTuple = normEcho.replace(/^[(]|[)]$/g, '').split(',').map((s) => parseNumericInput(s.trim()));
+    if (
+      inTuple.length === exTuple.length &&
+      inTuple.every((v, i) => v !== null && exTuple[i] !== null && approxEq(v, exTuple[i]!, 1e-4))
+    ) {
+      return true;
+    }
+    return false;
+  }
+
+  // Unordered sets (e.g. roots "-3, 3" or excluded domain "-7, 3, 7")
   if (normEcho.includes(',') && normInput.includes(',')) {
     const aParts = normInput
-      .replace(/[()]/g, '')
+      .replace(/[{}()]/g, '')
       .split(',')
       .map((s) => s.trim())
       .sort()
       .join(',');
     const bParts = normEcho
-      .replace(/[()]/g, '')
+      .replace(/[{}()]/g, '')
       .split(',')
       .map((s) => s.trim())
       .sort()
@@ -151,6 +239,7 @@ function shortSolveToWizardQuestion(spec: ShortSolveSpec, key: string): WizardQu
     formatBadge: `Short Solve (${spec.archetypeId})`,
     kind: 'multi_input',
     dir: 'ltr',
+    visual: spec.rightTriangle ? <RightTriangleSvg diagram={spec.rightTriangle} /> : undefined,
     prompt: (
       <div className="space-y-2" dir="ltr">
         <div>
@@ -208,7 +297,7 @@ function firstMoveToWizardQuestion(archId: ArchetypeId, key: string): WizardQues
     ),
     options: options.map((o) => <InlineMathText text={o.labelEn} />),
     correctIndex,
-    hint: <ArabicCoachText text={meta.briefingAr.slice(0, 180) + '...'} />,
+    hint: <ArabicCoachText text={meta.briefingAr} />,
     grade: (ans: WizardAnswer) => {
       const ok = ans.mcqIndex === correctIndex;
       const picked = typeof ans.mcqIndex === 'number' ? options[ans.mcqIndex] : undefined;
@@ -245,7 +334,7 @@ function officialModelWrittenQuestion(
       </div>
     ),
     placeholder: 'Type answer (e.g. 2, -1/2, 2x+1)...',
-    hint: <ArabicCoachText text={meta.briefingAr.slice(0, 190) + '...'} />,
+    hint: <ArabicCoachText text={meta.briefingAr} />,
     grade: (ans: WizardAnswer) => {
       const raw = (ans.text ?? '').trim();
       const ok = matchOfficialMathAnswer(raw, h);
@@ -282,6 +371,7 @@ export const GuidedMissionHost: React.FC = () => {
     for (const m of OFFICIAL_MODELS) {
       if (m.isSealedMirror) continue;
       for (const h of m.highlights) {
+        if (h.selfContained === false) continue;
         unsealedHighlights.push({ modelNum: m.modelNumber, h });
       }
     }

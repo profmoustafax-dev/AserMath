@@ -362,9 +362,11 @@ export function gradeProof(spec: Q16Spec, sub: ProofSubmission): ProofGradeResul
   });
 
   // 6 x 0.5m = 3.0m breakdown with ECF!
+  // Strict vertex-order lock: if a wrong-order similarity line (e.g. △ABE ~ △DCE) is present,
+  // deduct the similarity mark and never allow 3/3!
   const pair1Marks = validAnglePairsFound.size >= 1 ? 0.5 : 0;
   const pair2Marks = validAnglePairsFound.size >= 2 ? 0.5 : 0;
-  const simMarks = simValid ? 0.5 : 0;
+  const simMarks = simValid && !vertexOrderRejected ? 0.5 : 0;
 
   // Proportion (0.5m)
   const propOk = sub.proportionChoiceId === 'AB_CD_AE_CE';
@@ -531,7 +533,7 @@ export function gradeProof(spec: Q16Spec, sub: ProofSubmission): ProofGradeResul
     maxMarks: 3,
     steps,
     feedback,
-    passed: earnedMarks >= 2.5 && simValid,
+    passed: earnedMarks >= 2.5 && simValid && !vertexOrderRejected,
     vertexOrderRejected,
     trapCode,
   };

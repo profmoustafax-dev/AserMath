@@ -8,6 +8,8 @@ export interface OfficialModelQuestionSummary {
   officialAnswerLatex: string;
   /** Memorization Detector echo value from the printed booklet */
   bookletEcho: string;
+  /** False when the summary stem omits a diagram/table and shouldn't be served standalone in GuidedMissionHost */
+  selfContained?: boolean;
 }
 
 export interface OfficialGuidingModel {
@@ -58,8 +60,8 @@ export const OFFICIAL_MODELS: OfficialGuidingModel[] = [
       { qNum: 11, archetypeId: 'M10', marks: 2, stemLatex: '\\frac{8^x \\times 9^x}{18^x} = 64', officialAnswerLatex: 'x = 3', bookletEcho: '3' },
       { qNum: 12, archetypeId: 'M14', marks: 2, stemLatex: '\\triangle DEF,\\; DE=7,\\; DF=25', officialAnswerLatex: 'EF = 24,\\; \\sin^2 F + \\cos^2 F = 1', bookletEcho: '24' },
       { qNum: 13, archetypeId: 'M15', marks: 3, stemLatex: '\\sigma \\text{ for } 3, 5, 7, 9, 11', officialAnswerLatex: '\\bar{x}=7,\\; \\sigma=2\\sqrt{2}', bookletEcho: '2.8' },
-      { qNum: 14, archetypeId: 'M12', marks: 3, stemLatex: '\\text{Line through } (4,5),(8,3)', officialAnswerLatex: 'x + 2y = 14', bookletEcho: '-1/2' },
-      { qNum: 15, archetypeId: 'M16', marks: 3, stemLatex: '\\triangle ADE \\sim \\triangle ABC\\text{ (SAS)}', officialAnswerLatex: 'BC = 21\\text{ cm}', bookletEcho: '21' },
+      { qNum: 14, archetypeId: 'M12', marks: 3, stemLatex: '\\text{Find the equation of the line through } (4,5) \\text{ and } (8,3)', officialAnswerLatex: 'x + 2y = 14', bookletEcho: 'x+2y=14' },
+      { qNum: 15, archetypeId: 'M16', marks: 3, stemLatex: '\\triangle ADE \\sim \\triangle ABC\\text{ (SAS)}', officialAnswerLatex: 'BC = 21\\text{ cm}', bookletEcho: '21', selfContained: false },
       { qNum: 17, archetypeId: 'M17', marks: 3, stemLatex: 'f(x) = (x-2)^2 + 1', officialAnswerLatex: '\\text{Vertex }(2,1),\\; \\min = 1', bookletEcho: '(2,1)' },
     ],
   },
@@ -75,8 +77,8 @@ export const OFFICIAL_MODELS: OfficialGuidingModel[] = [
       { qNum: 11, archetypeId: 'M14', marks: 2, stemLatex: '2\\cos(\\theta + 20)^{\\circ} = \\tan 45^{\\circ}', officialAnswerLatex: '\\theta = 40^{\\circ}', bookletEcho: '40' },
       { qNum: 13, archetypeId: 'M12', marks: 3, stemLatex: '\\text{Through }(2,-3) \\parallel 2x - y + 1 = 0', officialAnswerLatex: 'y = 2x - 7', bookletEcho: '2x-7' },
       { qNum: 14, archetypeId: 'M13', marks: 3, stemLatex: '\\frac{x^2+2x+1}{1-x^2} \\div \\frac{x^2+5x+4}{x^2+3x-4}', officialAnswerLatex: '-1,\\; D=\\mathbb{R}\\setminus\\{-4,-1,1\\}', bookletEcho: '-1' },
-      { qNum: 15, archetypeId: 'M16', marks: 3, stemLatex: 'AE \\parallel DC,\\; AB=x+3,\\; BC=2x-8', officialAnswerLatex: 'x = 7', bookletEcho: '7' },
-      { qNum: 16, archetypeId: 'M15', marks: 3, stemLatex: '\\text{Frequency table ages of 10 children}', officialAnswerLatex: '\\bar{x}=11,\\; \\sigma=\\sqrt{3}\\approx 1.7', bookletEcho: '1.7' },
+      { qNum: 15, archetypeId: 'M16', marks: 3, stemLatex: 'AE \\parallel DC,\\; AB=x+3,\\; BC=2x-8', officialAnswerLatex: 'x = 7', bookletEcho: '7', selfContained: false },
+      { qNum: 16, archetypeId: 'M15', marks: 3, stemLatex: '\\text{Frequency table ages of 10 children}', officialAnswerLatex: '\\bar{x}=11,\\; \\sigma=\\sqrt{3}\\approx 1.7', bookletEcho: '1.7', selfContained: false },
       { qNum: 17, archetypeId: 'M17', marks: 3, stemLatex: 'f(x) = 2x - x^2', officialAnswerLatex: '\\text{Vertex }(1,1),\\; \\max = 1', bookletEcho: '(1,1)' },
     ],
   },
@@ -88,12 +90,12 @@ export const OFFICIAL_MODELS: OfficialGuidingModel[] = [
     isSealedMirror: false,
     authority: 'official',
     highlights: [
-      { qNum: 10, archetypeId: 'M10', marks: 2, stemLatex: '4^{x^2-9} = 1', officialAnswerLatex: '\\{-3, 3\\}', bookletEcho: '3' },
+      { qNum: 10, archetypeId: 'M10', marks: 2, stemLatex: '4^{x^2-9} = 1', officialAnswerLatex: '\\{-3, 3\\}', bookletEcho: '-3,3' },
       { qNum: 12, archetypeId: 'M11', marks: 2, stemLatex: 'f(x)=\\frac{x+a}{x-b},\\; f(2)\\text{ undef},\\; f(5)=2', officialAnswerLatex: 'a=1,\\; b=2', bookletEcho: '1,2' },
       { qNum: 13, archetypeId: 'M11', marks: 3, stemLatex: '\\text{Common domain of } \\frac{x^2+7x}{x^2-49},\\; \\frac{x-7}{x^2-10x+21}', officialAnswerLatex: '\\mathbb{R}\\setminus\\{-7,3,7\\}', bookletEcho: '-7,3,7' },
       { qNum: 15, archetypeId: 'M12', marks: 3, stemLatex: '\\text{Through }(0,-2) \\perp y = x - 2', officialAnswerLatex: 'y + x = -2', bookletEcho: '-x-2' },
       { qNum: 16, archetypeId: 'M13', marks: 3, stemLatex: '\\frac{x^2+x-20}{x-3} \\times \\frac{2x^2-6x}{x^2+3x-10}', officialAnswerLatex: '\\frac{2x(x-4)}{x-2},\\; D=\\mathbb{R}\\setminus\\{-5,2,3\\}', bookletEcho: '2x(x-4)/(x-2)' },
-      { qNum: 17, archetypeId: 'M15', marks: 3, stemLatex: '\\text{Frequency table internet GB (30 days)}', officialAnswerLatex: '\\bar{x}=18,\\; \\sigma\\approx 3.6', bookletEcho: '3.6' },
+      { qNum: 17, archetypeId: 'M15', marks: 3, stemLatex: '\\text{Frequency table internet GB (30 days)}', officialAnswerLatex: '\\bar{x}=18,\\; \\sigma\\approx 3.6', bookletEcho: '3.6', selfContained: false },
     ],
   },
   {
@@ -107,8 +109,8 @@ export const OFFICIAL_MODELS: OfficialGuidingModel[] = [
       { qNum: 10, archetypeId: 'M10', marks: 2, stemLatex: '\\frac{7^{-x} \\times 25^{2x} \\times 3^{4x}}{49^x \\times 15^{4x}}', officialAnswerLatex: '\\frac{1}{7^{3x}},\\; \\text{at } x=1: \\frac{1}{343}', bookletEcho: '1/343' },
       { qNum: 11, archetypeId: 'M17', marks: 2, stemLatex: 'f(x) = x^2 - 2x - 3', officialAnswerLatex: '\\text{Vertex }(1,-4),\\; \\min = -4', bookletEcho: '(1,-4)' },
       { qNum: 13, archetypeId: 'M13', marks: 3, stemLatex: '\\text{Rhombus Base} = \\frac{x^2-3x-4}{x^2-2x} \\div \\frac{x^2-7x+12}{x^2-2x}', officialAnswerLatex: '\\frac{x+1}{x-3}', bookletEcho: '(x+1)/(x-3)' },
-      { qNum: 14, archetypeId: 'M12', marks: 3, stemLatex: '\\text{Through }(6,2) \\parallel 7x+3y+1=0', officialAnswerLatex: 'y = -\\frac{7}{3}x + 16', bookletEcho: '-7/3' },
-      { qNum: 15, archetypeId: 'M16', marks: 3, stemLatex: 'ABCD\\text{ parallelogram, } \\triangle ABF \\sim \\triangle DEF', officialAnswerLatex: '\\text{Perimeter } = 36\\text{ cm}', bookletEcho: '36' },
+      { qNum: 14, archetypeId: 'M12', marks: 3, stemLatex: '\\text{Find the equation of the line through }(6,2) \\parallel 7x+3y+1=0', officialAnswerLatex: 'y = -\\frac{7}{3}x + 16', bookletEcho: 'y=-7/3x+16' },
+      { qNum: 15, archetypeId: 'M16', marks: 3, stemLatex: 'ABCD\\text{ parallelogram, } \\triangle ABF \\sim \\triangle DEF', officialAnswerLatex: '\\text{Perimeter } = 36\\text{ cm}', bookletEcho: '36', selfContained: false },
       { qNum: 17, archetypeId: 'M15', marks: 3, stemLatex: '\\sigma \\text{ for } 18, 12, 15, 17, 13', officialAnswerLatex: '\\bar{x}=15,\\; \\sigma\\approx 2.28', bookletEcho: '2.28' },
     ],
   },
@@ -121,10 +123,10 @@ export const OFFICIAL_MODELS: OfficialGuidingModel[] = [
     authority: 'official',
     highlights: [
       { qNum: 10, archetypeId: 'M10', marks: 2, stemLatex: '\\frac{2^4 \\times 2^{x-4}}{16^{x-2}}', officialAnswerLatex: '2^{8-3x},\\; \\text{at } x=1: 32', bookletEcho: '32' },
-      { qNum: 11, archetypeId: 'M11', marks: 2, stemLatex: 'f(x)=g(x)\\text{ on common domain}', officialAnswerLatex: '\\mathbb{R}\\setminus\\{-4,-3,4\\}', bookletEcho: '-4,-3,4' },
-      { qNum: 12, archetypeId: 'M12', marks: 2, stemLatex: '\\text{Through }(0,-2) \\perp y = x - 2', officialAnswerLatex: 'y = -x - 2', bookletEcho: '-x-2' },
+      { qNum: 11, archetypeId: 'M11', marks: 2, stemLatex: 'f(x)=g(x)\\text{ on common domain}', officialAnswerLatex: '\\mathbb{R}\\setminus\\{-4,-3,4\\}', bookletEcho: '-4,-3,4', selfContained: false },
+      { qNum: 12, archetypeId: 'M12', marks: 2, stemLatex: '\\text{Through }(0,-2) \\perp y = x - 2', officialAnswerLatex: 'y = -x - 2', bookletEcho: 'y=-x-2' },
       { qNum: 13, archetypeId: 'M13', marks: 3, stemLatex: '\\frac{x^2+x}{x^2+3x+2} + \\frac{2x}{x^2+2x}', officialAnswerLatex: '1,\\; D=\\mathbb{R}\\setminus\\{-2,-1,0\\}', bookletEcho: '1' },
-      { qNum: 14, archetypeId: 'M16', marks: 3, stemLatex: '\\triangle ABC \\sim \\triangle DBE\\text{ (SAS)}', officialAnswerLatex: 'x = 6\\text{ cm}', bookletEcho: '6' },
+      { qNum: 14, archetypeId: 'M16', marks: 3, stemLatex: '\\triangle ABC \\sim \\triangle DBE\\text{ (SAS)}', officialAnswerLatex: 'x = 6\\text{ cm}', bookletEcho: '6', selfContained: false },
       { qNum: 16, archetypeId: 'M15', marks: 3, stemLatex: '\\sigma \\text{ for } 17, 12, 18, 13, 16, 14', officialAnswerLatex: '\\bar{x}=15,\\; \\sigma\\approx 2.16', bookletEcho: '2.16' },
       { qNum: 17, archetypeId: 'M17', marks: 3, stemLatex: 'f(x) = x^2 - 3', officialAnswerLatex: '\\text{Vertex }(0,-3),\\; \\min = -3', bookletEcho: '(0,-3)' },
     ],
@@ -155,9 +157,9 @@ export const OFFICIAL_MODELS: OfficialGuidingModel[] = [
       { qNum: 10, archetypeId: 'M10', marks: 2, stemLatex: '\\frac{8^x \\times 9^x}{18^x} = 64', officialAnswerLatex: 'x = 3', bookletEcho: '3' },
       { qNum: 12, archetypeId: 'M14', marks: 2, stemLatex: '\\frac{\\cos 4\\theta}{\\sin 2\\theta} = 1', officialAnswerLatex: '\\theta = 15^{\\circ}', bookletEcho: '15' },
       { qNum: 13, archetypeId: 'M11', marks: 3, stemLatex: 'f(x)=\\frac{x^2-3x}{x^2-6x+9},\\; g(x)=\\frac{4x}{4x-12}', officialAnswerLatex: 'f=g,\\; D=\\mathbb{R}\\setminus\\{3\\}', bookletEcho: '3' },
-      { qNum: 15, archetypeId: 'M16', marks: 3, stemLatex: '\\triangle ABD \\sim \\triangle CBA\\text{ (SAS)}', officialAnswerLatex: 'x = 6', bookletEcho: '6' },
+      { qNum: 15, archetypeId: 'M16', marks: 3, stemLatex: '\\triangle ABD \\sim \\triangle CBA\\text{ (SAS)}', officialAnswerLatex: 'x = 6', bookletEcho: '6', selfContained: false },
       { qNum: 16, archetypeId: 'M15', marks: 3, stemLatex: '\\sigma \\text{ for } 8, 11, 13, 6, 7', officialAnswerLatex: '\\bar{x}=9,\\; \\sigma\\approx 2.6', bookletEcho: '2.6' },
-      { qNum: 17, archetypeId: 'M12', marks: 3, stemLatex: '\\text{Area } \\triangle ABC = 12 \\implies \\text{eq. of } AC', officialAnswerLatex: 'y = \\frac{3}{2}x + 8', bookletEcho: '3/2' },
+      { qNum: 17, archetypeId: 'M12', marks: 3, stemLatex: '\\text{Area } \\triangle ABC = 12 \\implies \\text{eq. of } AC', officialAnswerLatex: 'y = \\frac{3}{2}x + 8', bookletEcho: 'y=3/2x+8', selfContained: false },
     ],
   },
   {
@@ -169,7 +171,7 @@ export const OFFICIAL_MODELS: OfficialGuidingModel[] = [
     authority: 'official',
     highlights: [
       { qNum: 10, archetypeId: 'M10', marks: 2, stemLatex: '7^{2x-1} = \\frac{1}{49}', officialAnswerLatex: 'x = -\\frac{1}{2}', bookletEcho: '-0.5' },
-      { qNum: 12, archetypeId: 'M12', marks: 2, stemLatex: '\\text{Through }(-4,3) \\perp -y = 4x + 1', officialAnswerLatex: 'x - 4y = -16', bookletEcho: '1/4' },
+      { qNum: 12, archetypeId: 'M12', marks: 2, stemLatex: '\\text{Find the equation of the line through }(-4,3) \\perp -y = 4x + 1', officialAnswerLatex: 'x - 4y = -16', bookletEcho: 'x-4y=-16' },
       { qNum: 13, archetypeId: 'M14', marks: 3, stemLatex: '\\text{Right }\\triangle ABC,\\; AB=10,\\; AC=6', officialAnswerLatex: 'CB=8,\\; \\sin a\\cos b + \\cos a\\sin b = 1', bookletEcho: '8' },
       { qNum: 14, archetypeId: 'M13', marks: 3, stemLatex: '\\frac{x^2-2x}{2x^2-x-6} \\div \\frac{2x^2-3x}{4x^2-9}', officialAnswerLatex: '1,\\; D=\\mathbb{R}\\setminus\\{-\\frac{3}{2},0,\\frac{3}{2},2\\}', bookletEcho: '1' },
       { qNum: 16, archetypeId: 'M15', marks: 3, stemLatex: '\\sigma \\text{ for } 25, 20, 18, 15, 12', officialAnswerLatex: '\\bar{x}=18,\\; \\sigma\\approx 4.43', bookletEcho: '4.43' },
@@ -187,8 +189,8 @@ export const OFFICIAL_MODELS: OfficialGuidingModel[] = [
       { qNum: 10, archetypeId: 'M10', marks: 2, stemLatex: '3^{x^2} = 81^{3-x}', officialAnswerLatex: '\\{-6, 2\\}', bookletEcho: '-6,2' },
       { qNum: 11, archetypeId: 'M13', marks: 2, stemLatex: '\\frac{x}{x+3} \\div \\frac{x^2}{x^2+3x}', officialAnswerLatex: '1,\\; D=\\mathbb{R}\\setminus\\{-3,0\\}', bookletEcho: '1' },
       { qNum: 12, archetypeId: 'M14', marks: 2, stemLatex: '\\cos 4\\theta = \\frac{1}{2}', officialAnswerLatex: '\\theta = 15^{\\circ}', bookletEcho: '15' },
-      { qNum: 13, archetypeId: 'M11', marks: 3, stemLatex: '\\text{Common domain of } g, k, f', officialAnswerLatex: '\\mathbb{R}\\setminus\\{-3,0,3\\}', bookletEcho: '-3,0,3' },
-      { qNum: 15, archetypeId: 'M12', marks: 3, stemLatex: '\\text{Line through }(6,1),(8,-4)', officialAnswerLatex: 'y = -\\frac{5}{2}x + 16', bookletEcho: '-5/2' },
+      { qNum: 13, archetypeId: 'M11', marks: 3, stemLatex: '\\text{Common domain of } g, k, f', officialAnswerLatex: '\\mathbb{R}\\setminus\\{-3,0,3\\}', bookletEcho: '-3,0,3', selfContained: false },
+      { qNum: 15, archetypeId: 'M12', marks: 3, stemLatex: '\\text{Find the equation of the line through }(6,1)\\text{ and }(8,-4)', officialAnswerLatex: 'y = -\\frac{5}{2}x + 16', bookletEcho: 'y=-5/2x+16' },
       { qNum: 17, archetypeId: 'M17', marks: 3, stemLatex: 'f(x) = (x+3)^2 - 1', officialAnswerLatex: '\\text{Vertex }(-3,-1),\\; \\min = -1', bookletEcho: '(-3,-1)' },
     ],
   },

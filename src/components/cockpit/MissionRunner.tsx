@@ -29,7 +29,7 @@ import type {
 } from '../../engine/math/types';
 import { apiUrl, STUDENT_ALIAS, SUBJECT_ID } from '../../lib/apiConfig';
 import { AudioBriefingBar } from '../common/AudioBriefingBar';
-import { ArabicCoachText, KatexMath } from '../common/KatexMath';
+import { ArabicCoachText, InlineMathText, KatexMath } from '../common/KatexMath';
 import { ArchetypeWhiteboard } from '../whiteboard/ArchetypeWhiteboard';
 import { M13RationalWidget } from '../widgets/M13RationalWidget';
 import { M15StdDevWidget } from '../widgets/M15StdDevWidget';
@@ -437,7 +437,7 @@ export const MissionRunner: React.FC<MissionRunnerProps> = ({
                       : 'bg-slate-900 border-slate-700 text-slate-200 hover:border-slate-500'
                   }`}
                 >
-                  {opt.labelEn}
+                  <InlineMathText text={opt.labelEn} />
                 </button>
               );
             })}
@@ -708,7 +708,7 @@ export const MissionRunner: React.FC<MissionRunnerProps> = ({
                   className="rounded-lg bg-slate-900/80 border border-slate-700/70 px-3 py-2 flex items-center justify-between gap-2 text-xs"
                 >
                   <div className="min-w-0">
-                    <div className="text-slate-200 font-medium">{st.label}</div>
+                    <div className="text-slate-200 font-medium"><InlineMathText text={st.label} /></div>
                     {st.noteAr && <ArabicCoachText text={st.noteAr} className="text-[11px] text-amber-300 mt-0.5" />}
                   </div>
                   <div className="flex items-center gap-2 shrink-0">

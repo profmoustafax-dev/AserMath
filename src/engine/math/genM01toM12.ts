@@ -54,6 +54,13 @@ export interface ShortSolveSpec {
     knownSideRole: 'opp' | 'adj' | 'hyp';
     unknownSideRole: 'opp' | 'adj' | 'hyp';
     exactLatex: string;
+    oppLen?: number;
+    adjLen?: number;
+    oppLabel?: string;
+    hypLabel?: string;
+    adjLabel?: string;
+    showAngleValue?: boolean;
+    vertices?: [string, string, string];
   };
   rescueNodeId: PrereqId;
   solutionLatex: string;
@@ -69,19 +76,50 @@ export interface ShortSolveGradeResult {
   passed: boolean;
 }
 
+function canonicalOptionKey(latex: string): string {
+  const s = latex.replace(/\s+/g, '');
+  if (/^[a-zA-Z]\^\{?0\}?$/.test(s)) return '1';
+  if (/^[a-zA-Z]\^\{?1\}?$/.test(s)) return s[0];
+  return s;
+}
+
 function makeUniqueMcqOptions(
   rng: () => number,
   correct: Omit<McqOption, 'id' | 'isCorrect'>,
   distractors: Omit<McqOption, 'id' | 'isCorrect'>[]
 ): { options: McqOption[]; correctOptionId: string } {
-  const seen = new Set<string>([correct.labelLatex]);
+  const seen = new Set<string>([canonicalOptionKey(correct.labelLatex)]);
   const filtered: Omit<McqOption, 'id' | 'isCorrect'>[] = [];
   for (const d of distractors) {
-    if (!seen.has(d.labelLatex)) {
-      seen.add(d.labelLatex);
+    const key = canonicalOptionKey(d.labelLatex);
+    if (!seen.has(key)) {
+      seen.add(key);
       filtered.push(d);
     }
     if (filtered.length === 3) break;
+  }
+  // Guarantee 4 distinct options across all seeds
+  const numericVal = parseNumericInput(correct.labelLatex.replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '$1/$2'));
+  const fallbacks: string[] =
+    numericVal !== null
+      ? [
+          `${Math.round((numericVal + 3) * 100) / 100}`,
+          `${Math.round((numericVal - 2) * 100) / 100}`,
+          `${Math.round((numericVal + 5) * 100) / 100}`,
+          `${Math.round((-numericVal - 1) * 100) / 100}`,
+        ]
+      : correct.labelLatex.includes('x')
+        ? ['x^{7}', 'x^{-3}', '\\frac{1}{x^{2}}', 'x^{5}']
+        : correct.labelLatex.includes('a')
+          ? ['a^{9}', 'a^{11}', 'a^{3}', 'a^{15}']
+          : ['0', '2', '-1', '4'];
+  for (const fb of fallbacks) {
+    if (filtered.length === 3) break;
+    const key = canonicalOptionKey(fb);
+    if (!seen.has(key)) {
+      seen.add(key);
+      filtered.push({ labelLatex: fb, trapCode: 'arithmeticSlip', trapNoteAr: 'راجع خطوات الحل.' });
+    }
   }
   const letters = ['a', 'b', 'c', 'd'];
   const all = shuffle(rng, [
@@ -645,8 +683,8 @@ export function genShortSolve(
           id: 'm14-ratio',
           labelEn: is60
             ? 'Recall $\\sin 60^{\\circ} = \\frac{\\sqrt{3}}{2}$ — what is the denominator of $\\sin 60^{\\circ}$?'
-            : 'Recall $\\sin 30^{\\circ} = \\frac{1}{2}$ — enter 0.5 or 1/2',
-          placeholder: is60 ? '2' : '1/2',
+            : 'Recall $\\sin 30^{\\circ}$ — enter as a fraction or decimal',
+          placeholder: is60 ? 'Denominator' : 'e.g. a/b',
           expectedValue: is60 ? 2 : 0.5,
           maxMarks: 1.0,
         },
@@ -683,6 +721,13 @@ export function genShortSolve(
         knownSideRole: 'opp',
         unknownSideRole: 'adj',
         exactLatex: `${hyp}\\text{ cm}`,
+        oppLen: leg1,
+        adjLen: leg2,
+        oppLabel: `${leg1} cm`,
+        hypLabel: `${hyp} cm`,
+        adjLabel: 'EF = ?',
+        showAngleValue: false,
+        vertices: ['D', 'E', 'F'],
       },
       stepsSpec: [
         {
@@ -695,8 +740,8 @@ export function genShortSolve(
         },
         {
           id: 'm14-sin',
-          labelEn: 'Step 2: Enter $\\sin F$ as a fraction (e.g. 7/25)',
-          placeholder: `${leg1}/${hyp}`,
+          labelEn: 'Step 2: Enter $\\sin F$ as a fraction (opp/hyp)',
+          placeholder: 'e.g. a/b',
           expectedValue: leg1 / hyp,
           maxMarks: 0.5,
         },

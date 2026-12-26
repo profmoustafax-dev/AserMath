@@ -192,14 +192,14 @@ export function genQ13(seed: number): Q13Spec {
  */
 export function parseAndCheckLinearPoly(
   raw: string
-): { valid: boolean; degree: number; evalAt: (x: number) => number; hasMultipleFactors: boolean } {
+): { valid: boolean; degree: number; evalAt: (x: number) => number; hasMultipleFactors: boolean; coeffX: number; constant: number } {
   const cleaned = raw.trim().replace(/\s+/g, '').replace(/−/g, '-');
   if (!cleaned) {
-    return { valid: false, degree: 0, evalAt: () => NaN, hasMultipleFactors: false };
+    return { valid: false, degree: 0, evalAt: () => NaN, hasMultipleFactors: false, coeffX: 0, constant: 0 };
   }
   // Reject disallowed characters
   if (!/^[0-9xX+\-()*^]+$/.test(cleaned)) {
-    return { valid: false, degree: 0, evalAt: () => NaN, hasMultipleFactors: false };
+    return { valid: false, degree: 0, evalAt: () => NaN, hasMultipleFactors: false, coeffX: 0, constant: 0 };
   }
   const s = cleaned.toLowerCase();
   const hasPower2 = s.includes('^2') || s.includes('^3') || s.includes('xx');
@@ -217,7 +217,7 @@ export function parseAndCheckLinearPoly(
   // Tokenize by + / - at top level
   if (hasPower2 || hasMultipleFactors) {
     // Still mark degree >= 2 so we can give specific "un-canceled factor" feedback!
-    return { valid: true, degree: 2, evalAt: () => NaN, hasMultipleFactors: true };
+    return { valid: true, degree: 2, evalAt: () => NaN, hasMultipleFactors: true, coeffX: 0, constant: 0 };
   }
 
   let coeffX = 0;
@@ -236,18 +236,18 @@ export function parseAndCheckLinearPoly(
       idx++;
     }
     const term = core.slice(start, idx);
-    if (!term) return { valid: false, degree: 0, evalAt: () => NaN, hasMultipleFactors: false };
+    if (!term) return { valid: false, degree: 0, evalAt: () => NaN, hasMultipleFactors: false, coeffX: 0, constant: 0 };
     if (term.includes('x')) {
       const numPart = term.replace('*', '').replace('x', '');
       const val = numPart === '' ? 1 : Number(numPart);
       if (!Number.isFinite(val)) {
-        return { valid: false, degree: 0, evalAt: () => NaN, hasMultipleFactors: false };
+        return { valid: false, degree: 0, evalAt: () => NaN, hasMultipleFactors: false, coeffX: 0, constant: 0 };
       }
       coeffX += sign * val;
     } else {
       const val = Number(term);
       if (!Number.isFinite(val)) {
-        return { valid: false, degree: 0, evalAt: () => NaN, hasMultipleFactors: false };
+        return { valid: false, degree: 0, evalAt: () => NaN, hasMultipleFactors: false, coeffX: 0, constant: 0 };
       }
       constant += sign * val;
     }
@@ -258,6 +258,8 @@ export function parseAndCheckLinearPoly(
     degree: coeffX !== 0 ? 1 : 0,
     evalAt: (x: number) => coeffX * x + constant,
     hasMultipleFactors: false,
+    coeffX,
+    constant,
   };
 }
 
@@ -323,7 +325,28 @@ export function gradeQ13(spec: Q13Spec, sub: Q13Submission): Q13GradeResult {
       return Math.abs(gotNum * expectedDen - expectedNum * gotDen) < 1e-6;
     });
     if (allMatch) {
-      simplestMarks = 0.5;
+      const isIntCoeffs =
+        Number.isInteger(numParsed.coeffX) &&
+        Number.isInteger(numParsed.constant) &&
+        Number.isInteger(denParsed.coeffX) &&
+        Number.isInteger(denParsed.constant);
+      const scaleFactor = Math.abs(numParsed.coeffX) > 1 || Math.abs(denParsed.coeffX) > 1;
+      if (isIntCoeffs && scaleFactor) {
+        // Reject unreduced scalar multiples like (2x-2)/(2x+2)
+        const g = (a: number, b: number): number => (b === 0 ? Math.abs(a) : g(b, a % b));
+        const commonG = g(
+          g(Math.abs(numParsed.coeffX), Math.abs(numParsed.constant)),
+          g(Math.abs(denParsed.coeffX), Math.abs(denParsed.constant))
+        );
+        if (commonG > 1) {
+          unreducedTrap = true;
+          simplestMarks = 0;
+        } else {
+          simplestMarks = 0.5;
+        }
+      } else {
+        simplestMarks = 0.5;
+      }
     }
   }
 

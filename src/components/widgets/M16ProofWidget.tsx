@@ -36,12 +36,35 @@ function midPoint(p1: Point2D, p2: Point2D): Point2D {
   return { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
 }
 
-function offsetLabel(p1: Point2D, p2: Point2D, distPx: number): Point2D {
+function offsetLabelAwayFrom(p1: Point2D, p2: Point2D, awayFrom: Point2D, distPx: number): Point2D {
   const m = midPoint(p1, p2);
   const dx = p2.x - p1.x;
   const dy = p2.y - p1.y;
   const len = Math.hypot(dx, dy) || 1;
-  return { x: m.x + (-dy / len) * distPx, y: m.y + (dx / len) * distPx };
+  const nx = -dy / len;
+  const ny = dx / len;
+  // Choose normal direction pointing away from reference point (e.g., E or centroid)
+  const dot = nx * (m.x - awayFrom.x) + ny * (m.y - awayFrom.y);
+  const sign = dot >= 0 ? 1 : -1;
+  return { x: m.x + sign * nx * distPx, y: m.y + sign * ny * distPx };
+}
+
+function buildParallelChevron(p1: Point2D, p2: Point2D, size = 5.5): string {
+  const m = midPoint(p1, p2);
+  const dx = p2.x - p1.x;
+  const dy = p2.y - p1.y;
+  const len = Math.hypot(dx, dy) || 1;
+  const ux = dx / len;
+  const uy = dy / len;
+  const nx = -uy;
+  const ny = ux;
+  const tipX = m.x + ux * (size * 0.6);
+  const tipY = m.y + uy * (size * 0.6);
+  const leftX = m.x - ux * (size * 0.7) + nx * (size * 0.75);
+  const leftY = m.y - uy * (size * 0.7) + ny * (size * 0.75);
+  const rightX = m.x - ux * (size * 0.7) - nx * (size * 0.75);
+  const rightY = m.y - uy * (size * 0.7) - ny * (size * 0.75);
+  return `${leftX.toFixed(1)},${leftY.toFixed(1)} ${tipX.toFixed(1)},${tipY.toFixed(1)} ${rightX.toFixed(1)},${rightY.toFixed(1)}`;
 }
 
 function vertexLabelOffset(p: Point2D, cx: number, cy: number, distPx: number): Point2D {
@@ -64,13 +87,14 @@ const BowtieSvg: React.FC<{
   const lblD = vertexLabelOffset(D, E.x, E.y, 16);
   const lblE = { x: E.x, y: E.y - 14 };
 
-  const lblAB = offsetLabel(A, B, -16);
-  const lblCD = offsetLabel(C, D, -16);
-  const lblAE = offsetLabel(A, E, -13);
-  const lblEC = offsetLabel(E, C, 15);
+  const lblAB = offsetLabelAwayFrom(A, B, E, 18);
+  const lblCD = offsetLabelAwayFrom(D, C, E, 18);
+  const lblAE = offsetLabelAwayFrom(A, E, B, 14);
+  const lblEC = offsetLabelAwayFrom(E, C, D, 15);
 
-  const mAB = midPoint(A, B);
-  const mCD = midPoint(C, D);
+  // AB direction is (B - A); DC direction is (C - D) = +(q/p)(B - A) -> exact same direction vector!
+  const chevAB = buildParallelChevron(A, B);
+  const chevDC = buildParallelChevron(D, C);
 
   const highlightTri = highlightKey === 'SIM_OK' || highlightKey === 'SIM_BAD';
 
@@ -116,9 +140,9 @@ const BowtieSvg: React.FC<{
       <line x1={A.x} y1={A.y} x2={B.x} y2={B.y} stroke="#38BDF8" strokeWidth="2.6" />
       <line x1={C.x} y1={C.y} x2={D.x} y2={D.y} stroke="#38BDF8" strokeWidth="2.6" />
 
-      {/* Parallel tick chevrons at midpoints */}
-      <circle cx={mAB.x} cy={mAB.y} r="3.5" fill="#38BDF8" />
-      <circle cx={mCD.x} cy={mCD.y} r="3.5" fill="#38BDF8" />
+      {/* Parallel tick chevrons aligned along exact unit vectors of AB and DC */}
+      <polyline points={chevAB} fill="none" stroke="#38BDF8" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+      <polyline points={chevDC} fill="none" stroke="#38BDF8" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
 
       {/* Dynamic Angle Highlights triggered by tapping Proof Blocks! */}
       {highlightKey === 'ALT_A' && (
@@ -427,31 +451,40 @@ export const M16ProofWidget: React.FC<M16ProofWidgetProps> = ({
             <div className="flex flex-col items-center gap-1">
               <input
                 type="text"
-                inputMode="decimal"
+                inputMode="text"
+                autoComplete="off"
+                autoCorrect="off"
+                spellCheck={false}
                 placeholder="AB"
                 value={sub.subNumLeft}
                 onChange={(e) => setSub((p) => ({ ...p, subNumLeft: e.target.value }))}
-                className="w-20 min-h-[44px] rounded-lg bg-slate-800 border border-slate-600 focus:border-sky-400 text-center font-mono-num text-sm text-slate-100 outline-none"
+                className="w-20 min-h-[44px] rounded-lg bg-slate-800 border border-slate-600 focus:border-sky-400 text-center font-mono-num text-base text-slate-100 outline-none"
               />
               <div className="w-20 h-0.5 bg-slate-500" />
               <input
                 type="text"
-                inputMode="decimal"
+                inputMode="text"
+                autoComplete="off"
+                autoCorrect="off"
+                spellCheck={false}
                 placeholder="CD"
                 value={sub.subDenLeft}
                 onChange={(e) => setSub((p) => ({ ...p, subDenLeft: e.target.value }))}
-                className="w-20 min-h-[44px] rounded-lg bg-slate-800 border border-slate-600 focus:border-sky-400 text-center font-mono-num text-sm text-slate-100 outline-none"
+                className="w-20 min-h-[44px] rounded-lg bg-slate-800 border border-slate-600 focus:border-sky-400 text-center font-mono-num text-base text-slate-100 outline-none"
               />
             </div>
             <span className="text-lg font-bold text-slate-400">=</span>
             <div className="flex flex-col items-center gap-1">
               <input
                 type="text"
-                inputMode="decimal"
+                inputMode="text"
+                autoComplete="off"
+                autoCorrect="off"
+                spellCheck={false}
                 placeholder="AE"
                 value={sub.subNumRight}
                 onChange={(e) => setSub((p) => ({ ...p, subNumRight: e.target.value }))}
-                className="w-20 min-h-[44px] rounded-lg bg-slate-800 border border-slate-600 focus:border-sky-400 text-center font-mono-num text-sm text-slate-100 outline-none"
+                className="w-20 min-h-[44px] rounded-lg bg-slate-800 border border-slate-600 focus:border-sky-400 text-center font-mono-num text-base text-slate-100 outline-none"
               />
               <div className="w-20 h-0.5 bg-slate-500" />
               <div className="w-20 min-h-[44px] rounded-lg bg-slate-900 border border-slate-700 flex items-center justify-center font-mono-num text-sm text-amber-300 font-semibold">
@@ -469,7 +502,10 @@ export const M16ProofWidget: React.FC<M16ProofWidgetProps> = ({
           <input
             id="q16-ec-input"
             type="text"
-            inputMode="decimal"
+            inputMode="text"
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
             placeholder="e.g. 5"
             value={sub.ecRaw}
             onChange={(e) => setSub((p) => ({ ...p, ecRaw: e.target.value }))}

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { InlineMathText } from './components/common/KatexMath';
 import {
   BookOpen,
   Calendar,
@@ -545,7 +546,7 @@ function MathCockpitApp() {
                 {state.activeCheckpoint && (
                   <section className="rounded-xl bg-amber-500/10 border border-amber-500/50 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="text-xs text-amber-100">
-                      <strong>Suspended Question Saved:</strong> {ARCHETYPES[state.activeCheckpoint.archetypeId].titleEn} (stopped at {state.activeCheckpoint.failedStepLabel}).
+                      <strong>Suspended Question Saved:</strong> {ARCHETYPES[state.activeCheckpoint.archetypeId].titleEn} (stopped at <InlineMathText text={state.activeCheckpoint.failedStepLabel} />).
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
                       <button
